@@ -1,11 +1,12 @@
 #!/bin/bash
 # Run on Haiku: "tools" builds and installs what Haiku lacks to build our
 # apps, OCaml 5.5, dune and opam, unless out/tools has them already; then
-# "spotty" builds Spotty.
+# "libraries" the OCaml libraries they use, kept in out/libraries, and
+# "spotty" Spotty.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILT=$HOME/src/build
-mkdir -p out/tools out/packages out/release
+mkdir -p out/tools out/libraries out/packages out/release
 
 build() {
 	echo "== $1, $(date +%T)"
@@ -23,6 +24,12 @@ tools)
 		fi
 		pkgman install -y "$PWD"/out/tools/$tool-*.hpkg
 	done
+	;;
+libraries)
+	[ ! -f out/libraries/opam.tar.gz ] || tar -xzf out/libraries/opam.tar.gz -C "$HOME"
+	bash provision/opam.sh
+	[ -f out/libraries/opam.tar.gz ] \
+		|| tar -czf out/libraries/opam.tar.gz -C "$HOME" --exclude=.opam/download-cache .opam opam-haiku
 	;;
 spotty)
 	build spotty
