@@ -11,11 +11,14 @@ COPYRIGHT="1996-2026 Institut National de Recherche en Informatique et en Automa
 HOMEPAGE="https://ocaml.org"
 . "$(dirname "$0")/../lib.sh"
 
-git apply "$REPO/patches/ocaml-$VERSION-haiku-native.patch"
+# In a Git checkout, git apply skips every file of a patch and says nothing,
+# unless it cannot see the checkout.
+GIT_CEILING_DIRECTORIES=$REPO/src git apply "$REPO/patches/ocaml-$VERSION-haiku-native.patch"
 ./configure --prefix=$PREFIX --mandir=$PREFIX/documentation/man \
 	--docdir=$PREFIX/documentation/packages/ocaml > "$WORK/configure.log"
 make -j"$JOBS" > "$WORK/build.log"
 make install DESTDIR="$STAGE" > "$WORK/install.log"
+[ -x "$STAGE$PREFIX/bin/ocamlopt" ]  # native code, which the patch brings
 
 # ocamlopt assembles and links with gcc and binutils.
 create_package haiku_devel gcc_syslibs_devel cmd:gcc cmd:as cmd:ld

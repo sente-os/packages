@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds Spotty on Haiku, and first what Haiku lacks to build it: OCaml
-# 5.5, dune and opam, unless out/tools has them already.
+# Builds Spotty on Haiku; or, given "tools", what Haiku lacks to build it:
+# OCaml 5.5, dune and opam, unless out/tools has them already.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILT=$HOME/src/build
@@ -20,5 +20,6 @@ for tool in ocaml dune opam; do
 	fi
 	pkgman install -y "$PWD"/out/tools/$tool-*.hpkg
 done
+[ "${1:-}" != tools ] || exit 0
 build spotty
 mkdir -p out/release && cp "$BUILT/out/spotty"-*.hpkg out/release/
