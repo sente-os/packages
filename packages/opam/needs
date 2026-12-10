@@ -1,0 +1,9 @@
+ocaml
+tar
+gzip
+bzip2
+xz
+patch
+diffutils
+libarchive
+pkgconf

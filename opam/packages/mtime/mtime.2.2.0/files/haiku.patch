@@ -1,0 +1,11 @@
+--- a/src/clock/mtime_clock_stubs.c	2026-12-07 17:32:46.549978112 +0000
++++ b/src/clock/mtime_clock_stubs.c	2026-12-07 17:32:46.552599552 +0000
+@@ -19,7 +19,7 @@
+ 
+ #if defined(__APPLE__) && defined(__MACH__)
+   #define OCAML_MTIME_DARWIN
+-#elif defined(__unix__) || defined(__unix)
++#elif defined(__unix__) || defined(__unix) || defined(__HAIKU__)  /* Haiku: not __unix__ */
+  #include <unistd.h>
+  #if defined(__linux__)
+    #define OCAML_MTIME_LINUX

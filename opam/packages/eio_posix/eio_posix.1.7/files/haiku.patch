@@ -1,0 +1,40 @@
+--- a/lib_eio_posix/eio_posix_stubs.c	2026-12-07 17:36:31.356253696 +0000
++++ b/lib_eio_posix/eio_posix_stubs.c	2026-12-07 17:36:31.370933760 +0000
+@@ -26,6 +26,16 @@
+ #include <dirent.h>
+ 
+ #include <caml/mlvalues.h>
++
++#ifdef DT_REG
++#define EIO_D_TYPE(ent) ((ent)->d_type)
++#else  /* Haiku: no d_type */
++#define EIO_D_TYPE(ent) 0
++#endif
++
++#ifdef __HAIKU__  /* Haiku defines it, but its TCP sockets refuse it */
++#undef MSG_CMSG_CLOEXEC
++#endif
+ #include <caml/memory.h>
+ #include <caml/fail.h>
+ #include <caml/alloc.h>
+@@ -94,6 +104,11 @@
+ #else
+     ret = syscall(SYS_getrandom, buf, len, 0);
+ #endif
++#elif defined(__HAIKU__)
++    /* Haiku: arc4random_buf is in libbsd; libroot has getentropy, which
++       takes 256 bytes at most, and the caller loops for the rest. */
++    if (len > 256) len = 256;
++    ret = getentropy(buf, len) == 0 ? len : -1;
+ #else
+     arc4random_buf(buf, len);
+     ret = len;
+@@ -625,7 +640,7 @@
+   }
+ 
+   v_result = caml_alloc(2, 0);
+-  Store_field(v_result, 0, eio_unix_file_type_of_dtype(ent->d_type));
++  Store_field(v_result, 0, eio_unix_file_type_of_dtype(EIO_D_TYPE(ent)));
+   Store_field(v_result, 1, caml_copy_string_of_os(ent->d_name));
+ 
+   CAMLreturn(v_result);

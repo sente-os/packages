@@ -1,0 +1,5 @@
+(executable
+ (name spotty)
+ (libraries guitype search eio eio_main)
+ (preprocess
+  (pps ppx_guitype)))

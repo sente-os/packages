@@ -1,0 +1,11 @@
+--- a/src/clock/ptime_clock_stubs.c	2026-12-07 17:33:09.726138880 +0000
++++ b/src/clock/ptime_clock_stubs.c	2026-12-07 17:33:09.736624640 +0000
+@@ -21,7 +21,7 @@
+   #include <time.h>
+   #include <sys/time.h>
+ 
+-#elif defined(__unix__) || defined(__unix)
++#elif defined(__unix__) || defined(__unix) || defined(__HAIKU__)  /* Haiku: not __unix__ */
+  #include <unistd.h>
+  #if defined(_POSIX_VERSION)
+    #define OCAML_PTIME_POSIX

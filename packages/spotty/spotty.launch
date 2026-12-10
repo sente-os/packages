@@ -1,0 +1,10 @@
+# Spotty from login, in the background, so its Deskbar item shows what
+# Alt+Space summons. Not named after its signature: a job of the program's
+# name would hold BMessenger(signature) lookups while it waits.
+target desktop {
+	job spotty-autostart {
+		launch /system/apps/Spotty --hidden
+		on initial_volumes_mounted
+		no_safemode
+	}
+}

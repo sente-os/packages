@@ -1,0 +1,64 @@
+diff --git a/configure b/configure
+index 3ffe567..e9331ac 100755
+--- a/configure
++++ b/configure
+@@ -18820,6 +18820,10 @@ then :
+     natdynlink=true ;; #(
+   i[3456]86-*-haiku*) :
+     natdynlink=true ;; #(
++  x86_64-*-haiku*) :
++    natdynlink=true ;; #(
++  aarch64-*-haiku*) :
++    natdynlink=true ;; #(
+   arm*-*-linux*) :
+     natdynlink=true ;; #(
+   arm*-*-freebsd*) :
+@@ -19057,7 +19061,9 @@ case $target in #(
+   x86_64-*-openbsd*) :
+     has_native_backend=yes; arch=amd64; system=openbsd ;; #(
+   x86_64-*-haiku*) :
+-    arch=amd64; system=beos ;; #(
++    has_native_backend=yes; arch=amd64; system=beos ;; #(
++  aarch64-*-haiku*) :
++    has_native_backend=yes; arch=arm64; system=beos ;; #(
+   arm64-*-darwin*) :
+     has_native_backend=yes; arch=arm64; system=macosx ;; #(
+   aarch64-*-darwin*) :
+diff --git a/configure.ac b/configure.ac
+index e127823..17ce69a 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -1609,6 +1609,8 @@ AS_IF([test x"$supports_shared_libraries" = 'xtrue'],
+     [[i[3456]86-*-netbsd*]], [natdynlink=true],
+     [x86_64-*-netbsd*], [natdynlink=true],
+     [[i[3456]86-*-haiku*]], [natdynlink=true],
++    [x86_64-*-haiku*], [natdynlink=true],
++    [aarch64-*-haiku*], [natdynlink=true],
+     [arm*-*-linux*], [natdynlink=true],
+     [arm*-*-freebsd*], [natdynlink=true],
+     [earm*-*-netbsd*], [natdynlink=true],
+@@ -1716,7 +1718,9 @@ AS_CASE([$target],
+   [x86_64-*-openbsd*],
+     [has_native_backend=yes; arch=amd64; system=openbsd],
+   [x86_64-*-haiku*],
+-    [arch=amd64; system=beos],
++    [has_native_backend=yes; arch=amd64; system=beos],
++  [aarch64-*-haiku*],
++    [has_native_backend=yes; arch=arm64; system=beos],
+   [arm64-*-darwin*],
+     [has_native_backend=yes; arch=arm64; system=macosx],
+   [aarch64-*-darwin*],
+diff --git a/otherlibs/unix/envir_unix.c b/otherlibs/unix/envir_unix.c
+index cc88759..0b88db3 100644
+--- a/otherlibs/unix/envir_unix.c
++++ b/otherlibs/unix/envir_unix.c
+@@ -37,7 +37,8 @@ CAMLprim value caml_unix_environment_unsafe(value unit)
+ 
+ static char **secure_environ(void)
+ {
+-#ifdef HAS_GETAUXVAL
++/* Haiku has getauxval but no AT_SECURE */
++#if defined(HAS_GETAUXVAL) && defined(AT_SECURE)
+   if (!getauxval(AT_SECURE))
+     return environ;
+   else

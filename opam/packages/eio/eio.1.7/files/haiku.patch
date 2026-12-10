@@ -1,0 +1,11 @@
+--- a/lib_eio/unix/eio_unix_stubs.c	2026-12-07 17:22:46.552599552 +0000
++++ b/lib_eio/unix/eio_unix_stubs.c	2026-12-07 17:22:46.559677440 +0000
+@@ -137,7 +137,7 @@
+ }
+ 
+ CAMLprim value eio_unix_file_type_of_dtype (int d_type) {
+-  #ifdef _WIN32
++  #if defined(_WIN32) || !defined(DT_REG)  /* Haiku: no d_type */
+   return caml_hash_variant("Unknown");
+   #else
+   switch (d_type) {
