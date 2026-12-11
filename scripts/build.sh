@@ -2,7 +2,7 @@
 # Run on Haiku: "tools" builds and installs what Haiku lacks to build our
 # apps, OCaml 5.5, dune and opam, unless out/tools has them already; then
 # "libraries" the OCaml libraries they use, kept in out/libraries, and
-# "spotty" Spotty.
+# "apps" the apps.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILT=$HOME/src/build
@@ -26,18 +26,28 @@ tools)
 	done
 	;;
 libraries)
+	stamp=$HOME/.opam/sente-libraries
 	[ ! -f out/libraries/opam.tar.gz ] || tar -xzf out/libraries/opam.tar.gz -C "$HOME"
+	before=$(cat "$stamp" 2>/dev/null || true)
 	bash provision/opam.sh
-	[ -f out/libraries/opam.tar.gz ] \
+	[ "$(cat "$stamp")" = "$before" ] \
 		|| tar -czf out/libraries/opam.tar.gz -C "$HOME" --exclude=.opam/download-cache .opam opam-haiku
 	;;
-spotty)
-	build spotty
-	cp "$BUILT/out/spotty"-*.hpkg out/release/
-	# The C++ library it asks for: an older system's lacks a newer version.
-	pkgman install -y "$PWD"/out/release/spotty-*.hpkg
-	for f in /boot/system/apps/Spotty /boot/system/add-ons/input_server/filters/spotty; do
-		echo "$f"; objdump -p "$f" | grep -E 'NEEDED|GLIBCXX|CXXABI|GCC_' || true
+apps)
+	# PDF-Writer, which Markdown needs: the one in the store, or a new one.
+	pdfhummus=pdfhummus-4.9.2-1-$(getarch).hpkg
+	if ! curl -fsSL -o "out/release/$pdfhummus" "https://pkg.getsente.io/haiku/$(getarch)/packages/$pdfhummus"; then
+		rm -f "out/release/$pdfhummus"
+		pkgman install -y cmake
+		build pdfhummus
+		cp "$BUILT/out/$pdfhummus" out/release/
+	fi
+	pkgman install -y "$PWD/out/release/$pdfhummus"
+	for app in $(grep -v '^#' apps | cut -d' ' -f1); do
+		build "$app"
+		cp "$BUILT/out/$app"-*.hpkg out/release/
+		pkgman install -y "$PWD"/out/release/$app-*.hpkg
 	done
+	bash scripts/try.sh
 	;;
 esac

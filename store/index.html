@@ -1,14 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sente's packages</title>
-<style>body { font: 1em/1.5 system-ui, sans-serif; max-width: 40em; margin: 4em auto; padding: 0 1em } pre { background: #eee; padding: 1em; overflow: auto }</style>
+<style>
+:root { color-scheme: light dark }
+body { font: 1em/1.5 system-ui, sans-serif; max-width: 38em; margin: 3em auto; padding: 0 1em }
+pre { background: light-dark(#eee, #222); padding: 1em; overflow: auto; border-radius: 4px }
+</style>
 <h1>Sente's packages</h1>
+<p>Programs for Haiku and air/OS.</p>
+<ul>
+<li><a href="https://github.com/sente-os/spotty">Spotty</a> finds programs, games and files from Alt+Space.</li>
+<li><a href="https://github.com/sente-os/calendar">Calendar</a> shows the day in Deskbar's tray, and the month and your events when clicked.</li>
+<li><a href="https://github.com/sente-os/markdown">Markdown</a> reads and edits Markdown files.</li>
+</ul>
+<h2>Install</h2>
+<p>In Terminal, add the packages once.</p>
 <p>On Haiku, 64-bit Intel or AMD:</p>
-<pre>pkgman add-repo https://pkg.getsente.io/haiku/x86_64
-pkgman install spotty</pre>
+<pre>pkgman add-repo https://pkg.getsente.io/haiku/x86_64</pre>
 <p>On air/OS, 64-bit ARM:</p>
-<pre>pkgman add-repo https://pkg.getsente.io/airos/arm64
-pkgman install spotty</pre>
+<pre>pkgman add-repo https://pkg.getsente.io/airos/arm64</pre>
+<p>Then install what you like:</p>
+<pre>pkgman install spotty
+pkgman install sente_calendar
+pkgman install markdown</pre>
 </html>

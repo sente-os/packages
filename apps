@@ -1,0 +1,5 @@
+# The apps in the store: a package, its repository in sente-os, and the commit
+# it is built from. A change here builds them all and publishes them.
+spotty spotty 89a68241283a496f9362cd4068644d53b5e1cb96
+sente_calendar calendar 21d25de72ea320856f09ee94479135fc30a959e2
+markdown markdown 59e20c88a1009354779674b70e23a5488fe9bfcf

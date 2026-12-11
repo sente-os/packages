@@ -1,5 +1,4 @@
-src/*
-!src/spotty
+src/
 out/
 _build/
 .DS_Store

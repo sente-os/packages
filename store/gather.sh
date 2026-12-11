@@ -23,6 +23,6 @@ repository() { # TARGET ARTIFACT
 }
 
 rm -rf out/store
-repository haiku/x86_64 spotty-haiku-amd64
-repository airos/arm64 spotty-airos-arm64
+repository haiku/x86_64 packages-haiku-amd64
+repository airos/arm64 packages-airos-arm64
 cp store/index.html out/store/

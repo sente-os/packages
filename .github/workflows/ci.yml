@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    paths: [apps]
   workflow_dispatch:
 
 permissions:
@@ -31,8 +32,10 @@ jobs:
         with:
           path: out/libraries
           key: haiku-amd64-libraries-${{ hashFiles('packages/lib.sh', 'packages/ocaml/**', 'packages/dune/**', 'packages/opam/**', 'patches/**', 'opam/**', 'provision/**') }}
+          restore-keys: haiku-amd64-libraries-
       - if: steps.tools.outputs.cache-hit != 'true'
         run: bash scripts/fetch.sh ocaml dune opam
+      - run: bash scripts/fetch.sh pdfhummus && bash scripts/fetch_apps.sh
       - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
           operating_system: haiku
@@ -54,10 +57,10 @@ jobs:
           path: out/libraries
           key: ${{ steps.libraries.outputs.cache-primary-key }}
       - shell: cpa.sh {0}
-        run: bash scripts/build.sh spotty
+        run: bash scripts/build.sh apps
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: spotty-haiku-amd64
+          name: packages-haiku-amd64
           path: out/release/*.hpkg
           if-no-files-found: error
 
@@ -125,11 +128,13 @@ jobs:
         with:
           path: out/libraries
           key: airos-arm64-libraries-${{ hashFiles('opam/**', 'provision/**') }}
+          restore-keys: airos-arm64-libraries-
       - run: gh release download arm64-tools -D out/tools
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
       - run: sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
+      - run: bash scripts/fetch_apps.sh
       - run: bash arm64/run.sh
         timeout-minutes: 340
       - if: always() && steps.libraries.outputs.cache-hit != 'true' && hashFiles('out/libraries/opam.tar.gz') != ''
@@ -139,7 +144,7 @@ jobs:
           key: ${{ steps.libraries.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: spotty-airos-arm64
+          name: packages-airos-arm64
           path: out/release/*.hpkg
           if-no-files-found: error
       - if: failure()
@@ -167,7 +172,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: out/built
-          pattern: spotty-*
+          pattern: packages-*
       - run: bash store/gather.sh
       - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:

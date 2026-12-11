@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p out/release out/libraries
 (cd out/tools && ls -- *.hpkg > list)
-git archive --prefix=repo/ HEAD -o out/repo.tar
+tar -cf out/repo.tar --exclude=./out --exclude=./.git --transform 's,^\.,repo,' .
+cp out/tools/pdfhummus-*.hpkg out/release/
+if [ ! -f out/libraries/opam.tar.gz ]; then cp out/tools/libraries.tar.gz out/libraries/opam.tar.gz; fi
 python3 arm64/serve.py > out/serve.log 2>&1 &
 cp /usr/share/AAVMF/AAVMF_VARS.fd out/vars.fd
 qemu-img create -q -f qcow2 -F qcow2 -b "$PWD/out/image/airos.qcow2" out/disk.qcow2
