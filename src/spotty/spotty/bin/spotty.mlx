@@ -251,5 +251,11 @@ let () =
   let hidden = Array.exists (String.equal "--hidden") Sys.argv in
   Eio_main.run @@ fun _env ->
   App.main ~id:"application/x-vnd.sente-spotty"
-    ~about:{ name = "Spotty"; version = "0.1"; copyright = "© 2026 The Sente contributors" }
+    ~about:{
+      name = "Spotty";
+      version = "0.1";
+      description = "Finds programs, games and files as you type, from Alt+Space anywhere.";
+      maker = "Sente";
+      since = 2026;
+    }
     (spotty ~hidden)

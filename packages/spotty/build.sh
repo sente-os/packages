@@ -1,5 +1,5 @@
 #!/bin/bash
-NAME=spotty VERSION=0.1 REVISION=37
+NAME=spotty VERSION=0.1 REVISION=38
 SUMMARY="Spotty, which finds programs, games and files from Alt+Space"
 DESCRIPTION="A palette, as Spotlight's is, over every window and workspace: \
 Alt+Space anywhere, or its icon in Deskbar's tray, shows it; it finds \

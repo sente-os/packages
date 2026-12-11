@@ -34,5 +34,10 @@ libraries)
 spotty)
 	build spotty
 	cp "$BUILT/out/spotty"-*.hpkg out/release/
+	# The C++ library it asks for: an older system's lacks a newer version.
+	pkgman install -y "$PWD"/out/release/spotty-*.hpkg
+	for f in /boot/system/apps/Spotty /boot/system/add-ons/input_server/filters/spotty; do
+		echo "$f"; objdump -p "$f" | grep -E 'NEEDED|GLIBCXX|CXXABI|GCC_' || true
+	done
 	;;
 esac

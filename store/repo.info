@@ -1,0 +1,7 @@
+name Sente
+vendor "Sente"
+summary "Sente's packages"
+priority 1
+baseurl https://pkg.getsente.io/@TARGET@
+identifier tag:getsente.io,2026:repositories/sente/@TARGET@
+architecture @ARCH@
