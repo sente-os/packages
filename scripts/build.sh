@@ -2,7 +2,7 @@
 # Run on Haiku: "tools" builds and installs what Haiku lacks to build our
 # apps, OCaml 5.5, dune and opam, unless out/tools has them already; then
 # "libraries" the OCaml libraries they use, kept in out/libraries, and
-# "apps" the apps.
+# "apps" the apps, after what they require (ports).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILT=$HOME/src/build
@@ -34,15 +34,7 @@ libraries)
 		|| tar -czf out/libraries/opam.tar.gz -C "$HOME" --exclude=.opam/download-cache .opam opam-haiku
 	;;
 apps)
-	# PDF-Writer, which Markdown needs: the one in the store, or a new one.
-	pdfhummus=pdfhummus-4.9.2-1-$(getarch).hpkg
-	if ! curl -fsSL -o "out/release/$pdfhummus" "https://pkg.getsente.io/haiku/$(getarch)/packages/$pdfhummus"; then
-		rm -f "out/release/$pdfhummus"
-		pkgman install -y cmake
-		build pdfhummus
-		cp "$BUILT/out/$pdfhummus" out/release/
-	fi
-	pkgman install -y "$PWD/out/release/$pdfhummus"
+	bash scripts/ports.sh "haiku/$(getarch)"
 	for app in $(grep -v '^#' apps | cut -d' ' -f1); do
 		build "$app"
 		cp "$BUILT/out/$app"-*.hpkg out/release/

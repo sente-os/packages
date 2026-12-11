@@ -1,7 +1,8 @@
 #!/bin/bash
 # Starts each app built, on Haiku or air/OS, and says whether it stays up and
 # which C++ library it asks for.
-for app in Spotty Calendar Markdown; do
+for package in $(grep -v '^#' "$(dirname "$0")/../apps" | cut -d' ' -f1); do
+	app=${package^}
 	/boot/system/apps/$app --hidden > /tmp/$app.log 2>&1 &
 	pid=$!
 	sleep 8

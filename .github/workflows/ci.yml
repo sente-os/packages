@@ -35,7 +35,10 @@ jobs:
           restore-keys: haiku-amd64-libraries-
       - if: steps.tools.outputs.cache-hit != 'true'
         run: bash scripts/fetch.sh ocaml dune opam
-      - run: bash scripts/fetch.sh pdfhummus && bash scripts/fetch_apps.sh
+      - run: |
+          bash scripts/fetch_apps.sh
+          bash scripts/check.sh
+          bash scripts/fetch.sh $(grep -v '^#' ports)
       - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
           operating_system: haiku
@@ -134,7 +137,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
       - run: sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
-      - run: bash scripts/fetch_apps.sh
+      - run: |
+          bash scripts/fetch_apps.sh
+          bash scripts/check.sh
+          bash scripts/fetch.sh $(grep -v '^#' ports)
       - run: bash arm64/run.sh
         timeout-minutes: 340
       - if: always() && steps.libraries.outputs.cache-hit != 'true' && hashFiles('out/libraries/opam.tar.gz') != ''

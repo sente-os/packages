@@ -1,0 +1,41 @@
+diff --git a/mupen64plus-core/src/main/savestates.c b/mupen64plus-core/src/main/savestates.c
+--- a/mupen64plus-core/src/main/savestates.c
++++ b/mupen64plus-core/src/main/savestates.c
+@@ -78,7 +78,7 @@
+ #ifdef USE_SDL
+ static SDL_mutex *savestates_lock;
+ #else
+-static pthread_mutex_t savestates_lock;
++static pthread_mutex_t savestates_lock = PTHREAD_MUTEX_INITIALIZER;
+ #endif
+ 
+ struct savestate_work {
+diff --git a/mupen64plus-rsp-paraLLEl/jit_allocator.cpp b/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
+--- a/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
++++ b/mupen64plus-rsp-paraLLEl/jit_allocator.cpp
+@@ -22,7 +22,7 @@
+ // On 64-bit systems, we will never allocate more than one block, this is important since we must ensure that
+ // relative jumps are reachable in 32-bits.
+ // We won't actually allocate 1 GB on 64-bit, but just reserve VA space for it, which we have basically an infinite amount of.
+-static constexpr size_t block_size = huge_va ? (1024 * 1024 * 1024) : (2 * 1024 * 1024);
++static constexpr size_t block_size = huge_va ? (64 * 1024 * 1024) : (2 * 1024 * 1024);
+ Allocator::~Allocator()
+ {
+ #ifdef _WIN32
+@@ -59,13 +59,14 @@
+ 	DWORD old_protect;
+ 	return VirtualProtect(ptr, align_page(size), PAGE_EXECUTE, &old_protect) != 0;
+ #else
+-	return mprotect(ptr, size, PROT_EXEC) == 0;
++	return mprotect(ptr, size, PROT_READ | PROT_EXEC) == 0;
+ #endif
+ }
+ 
+ bool Allocator::commit_code(void *code, size_t size)
+ {
+-	return commit_execute(code, size);
++	__builtin___clear_cache((char *)code, (char *)code + size);
++	return commit_execute(code, size);
+ }
+ 
+ void *Allocator::allocate_code(size_t size)

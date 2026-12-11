@@ -29,12 +29,13 @@ mkdir -p /boot/home/tools && cd /boot/home/tools
 for p in $(curl -fsS $host/out/tools/list); do
 	curl -fsS -O "$host/out/tools/$p"
 done
-for n in gzip tar bzip2 xz patch diffutils libarchive pkgconf ocaml dune opam pdfhummus; do
+for n in gzip tar bzip2 xz patch diffutils libarchive pkgconf ocaml dune opam pdfhummus libglvnd_devel; do
 	step install $n
 	install "$PWD"/$n-*.hpkg
 done
-rm -f ./*.hpkg
-cd /boot/home && curl -fsS $host/out/repo.tar | tar -xf - && cd repo && mkdir -p out/packages
+cd /boot/home && curl -fsS $host/out/repo.tar | tar -xf - && cd repo && mkdir -p out/packages out/release
+# The one tool that is published too (ports).
+mv ../tools/pdfhummus-*.hpkg out/release/ && rm -rf ../tools
 step libraries
 stamp=$HOME/.opam/sente-libraries
 if curl -fsS $host/out/libraries/opam.tar.gz -o /tmp/opam.tar.gz; then
@@ -46,6 +47,11 @@ if [ "$(cat "$stamp")" != "$before" ]; then
 	step keep libraries
 	tar -czf - -C "$HOME" --exclude=.opam/download-cache .opam opam-haiku | curl -sS -T - $host/out/libraries/opam.tar.gz
 fi
+step ports
+bash scripts/ports.sh "airos/$(getarch)"
+for package in out/release/*.hpkg; do
+	curl -sS -T "$package" "$host/out/release/${package##*/}"
+done
 for app in $(grep -v '^#' apps | cut -d' ' -f1); do
 	step $app
 	time bash packages/$app/build.sh || { tail -n 60 "$HOME"/src/build/$app/*.log; exit 1; }

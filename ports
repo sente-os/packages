@@ -1,0 +1,6 @@
+# Others' programs and libraries the apps require, built by their own recipes in
+# packages/ and published beside the apps. scripts/check.sh names one missing.
+pdfhummus
+genesis_plus_gx_libretro
+fceumm_libretro
+mupen64plus_next_libretro
