@@ -102,7 +102,7 @@ jobs:
         run: |
           grep -aq 'x-vnd.sente-build' out/image/bfs.img
           dd if=out/image/bfs.img of="$RUNNER_TEMP/airos.iso" bs=1M seek=4 conv=notrunc status=none
-          sudo apt-get update -q > /dev/null && sudo apt-get install -qy qemu-utils > /dev/null
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy qemu-utils > /dev/null
           qemu-img convert -c -O qcow2 "$RUNNER_TEMP/airos.iso" out/image/airos.qcow2
           ls -l out/image
       - if: steps.image.outputs.cache-hit != 'true'
@@ -136,7 +136,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-      - run: sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
+      # Of the sources the runner lists, only Ubuntu's are needed.
+      - run: sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
       - run: |
           bash scripts/fetch_apps.sh
           bash scripts/check.sh

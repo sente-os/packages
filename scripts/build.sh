@@ -16,7 +16,7 @@ build() {
 case $1 in
 tools)
 	pkgman install -y gcc gcc_syslibs_devel haiku_devel make m4 gzip bzip2 \
-		xz_utils patch diffutils unzip pkgconfig devel:libcurl
+		xz_utils patch diffutils unzip pkgconfig devel:libcurl openssl3_devel
 	for tool in ocaml dune opam; do
 		if ! ls out/tools/$tool-*.hpkg > /dev/null 2>&1; then
 			build $tool
