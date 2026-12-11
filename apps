@@ -1,10 +1,10 @@
 # The apps in the store: a package, its repository in sente-os, and the commit
 # it is built from. A change here builds them all and publishes them. What an app
 # requires of others' is in ports.
-bento bento 9d019ba4ae02dcbfd3e87b8ade0014233407329c
-cally cally b1c9080f82325ae5643522dae9567df771769dcc
-ditty ditty f00ac25bd52bcbc7787cfa9fe27c6303f0d14ad4
-games games 5a5cf963c7e3ba471a98117e26eef38a9e553461
-markdown markdown 8ecfd514464e7e2507d78f7aad221dafbfe72b7b
-spotty spotty 37f830736e59b4bc5c3306823cd2f286cf7e646c
-telly telly 90f7111696c4bfa52fa64b0b02fcbd56fab8a9c4
+bento bento 92459eee7bbb00e09c7d5ba4f5d97757044488b6
+cally cally 33c6a725de8deb5c8f1b8c7e8a30b50f3ebbe989
+ditty ditty 54365c9cdab57f310b8d8a66607d9c462729995c
+games games fc930427f3e371a7addebd1897fd99e5e61b6519
+markdown markdown 38b64bddffd41e71e5f5cecd3bf74527a25e1a40
+spotty spotty e6b3d0dd7c4963f87d1452d1c3253ccbf7888abf
+telly telly 7b062e4b03a83bc1de8d660d59ea24d9154a5700
