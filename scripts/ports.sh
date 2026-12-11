@@ -1,7 +1,6 @@
 #!/bin/bash
-# Run on Haiku: puts each port (ports) in out/release, the one published or
-# else a new one, and installs it. The argument is the repository it is for,
-# such as haiku/x86_64.
+# Run on Haiku or air/OS: builds each port (ports) that is not in out/release
+# yet, and installs it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BUILT=$HOME/src/build
@@ -9,9 +8,7 @@ mkdir -p out/release
 for port in $(grep -v '^#' ports); do
 	eval "$(grep '^NAME=' "packages/$port/build.sh")"
 	package=$NAME-$VERSION-$REVISION-$(getarch).hpkg
-	if [ ! -f "out/release/$package" ] \
-		&& ! curl -fsSL -o "out/release/$package" "https://pkg.getsente.io/$1/packages/$package"; then
-		rm -f "out/release/$package"
+	if [ ! -f "out/release/$package" ]; then
 		echo "== $port, $(date +%T)"
 		for needs in "packages/$port/needs" "packages/$port/needs-$(getarch)"; do
 			if [ -f "$needs" ]; then pkgman install -y $(cat "$needs"); fi

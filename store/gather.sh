@@ -1,28 +1,34 @@
 #!/bin/bash
-# Lays out the store's two repositories in out/store, of the packages just
-# built, in out/built/<target>. A package published already stays as it is:
-# a computer that has it would not take another of its version.
+# Lays out the store's two repositories in out/store, of the packages the
+# registry names: a file in registry/ a package, with a line for each system it
+# is for, its repository, its URL and its SHA-256. An app's begins with "#" and
+# what it is, for the store's page.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-site=https://pkg.getsente.io
-
-repository() { # TARGET ARTIFACT
-	local target=$1 to=out/store/$1
-	mkdir -p "$to/packages"
-	for package in out/built/"$2"/*.hpkg; do
-		name=${package##*/}
-		case $name in *-"${target##*/}".hpkg) ;; *) echo "$name is not for $target"; exit 1 ;; esac
-		status=$(curl -sL -o "$to/packages/$name" -w '%{http_code}' "$site/$target/packages/$name")
-		case $status in
-		200) echo "$target: $name, as published" ;;
-		404) cp "$package" "$to/packages/$name"; echo "$target: $name, new" ;;
-		*) echo "$site answered $status for $name"; exit 1 ;;
-		esac
-	done
-	sed -e "s|@TARGET@|$target|g" -e "s|@ARCH@|${target##*/}|g" store/repo.info > "$to/repo.info"
-}
-
+targets="haiku/x86_64 airos/arm64"
 rm -rf out/store
-repository haiku/x86_64 packages-haiku-amd64
-repository airos/arm64 packages-airos-arm64
-cp store/index.html out/store/
+for target in $targets; do
+	mkdir -p "out/store/$target/packages"
+	sed -e "s|@TARGET@|$target|g" -e "s|@ARCH@|${target##*/}|g" store/repo.info > "out/store/$target/repo.info"
+done
+
+apps='' install=''
+shopt -s nullglob
+for file in registry/*; do
+	name=${file##*/}
+	while read -r target url sum; do
+		case $target in \#) apps+="<li><a href=\"https://github.com/sente-os/$name\">${name^}</a>: $url $sum</li>"$'\n'
+			install+="pkgman install $name"$'\n'; continue ;; esac
+		package=${url##*/}
+		case " $targets " in *" $target "*) ;; *) echo "$file: no repository $target" >&2; exit 1 ;; esac
+		case $url in https://github.com/sente-os/*/releases/download/*/"$name"-*-"${target##*/}".hpkg) ;;
+			*) echo "$file: $url is not $name's release for $target" >&2; exit 1 ;; esac
+		curl -fsSL -o "out/store/$target/packages/$package" "$url"
+		echo "$sum  out/store/$target/packages/$package" | sha256sum -c --quiet
+		echo "$target: $package"
+	done < "$file"
+done
+page=$(cat store/index.html)
+page=${page/@APPS@/"${apps%$'\n'}"}
+page=${page/@INSTALL@/"${install%$'\n'}"}
+printf '%s\n' "$page" > out/store/index.html

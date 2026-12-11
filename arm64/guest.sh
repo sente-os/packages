@@ -1,5 +1,5 @@
 #!/bin/bash
-# In air/OS: builds the apps, and times each step.
+# In air/OS: what scripts/build.sh does in Haiku, each step timed.
 host=http://10.0.2.2:8000
 finish() { echo "finished: $1"; curl -sS -T /dev/null "$host/out/finished-$1"; }
 trap 'finish $?' EXIT
@@ -29,13 +29,15 @@ mkdir -p /boot/home/tools && cd /boot/home/tools
 for p in $(curl -fsS $host/out/tools/list); do
 	curl -fsS -O "$host/out/tools/$p"
 done
-for n in gzip tar bzip2 xz patch diffutils libarchive pkgconf ocaml dune opam pdfhummus libglvnd_devel; do
+for n in gzip tar bzip2 xz patch diffutils libarchive pkgconf ocaml dune opam libglvnd_devel; do
 	step install $n
 	install "$PWD"/$n-*.hpkg
 done
 cd /boot/home && curl -fsS $host/out/repo.tar | tar -xf - && cd repo && mkdir -p out/packages out/release
-# The one tool that is published too (ports).
-mv ../tools/pdfhummus-*.hpkg out/release/ && rm -rf ../tools
+rm -rf ../tools
+for p in $(curl -fsS $host/out/release/list); do
+	curl -fsS -o "out/release/$p" "$host/out/release/$p"
+done
 step libraries
 stamp=$HOME/.opam/sente-libraries
 if curl -fsS $host/out/libraries/opam.tar.gz -o /tmp/opam.tar.gz; then
@@ -48,17 +50,14 @@ if [ "$(cat "$stamp")" != "$before" ]; then
 	tar -czf - -C "$HOME" --exclude=.opam/download-cache .opam opam-haiku | curl -sS -T - $host/out/libraries/opam.tar.gz
 fi
 step ports
-bash scripts/ports.sh "airos/$(getarch)"
+bash scripts/ports.sh
 for package in out/release/*.hpkg; do
 	curl -sS -T "$package" "$host/out/release/${package##*/}"
 done
-for app in $(grep -v '^#' apps | cut -d' ' -f1); do
+for app in $(cat apps); do
 	step $app
-	time bash packages/$app/build.sh || { tail -n 60 "$HOME"/src/build/$app/*.log; exit 1; }
-	package=$(ls "$HOME"/src/build/out/$app-*.hpkg)
-	install "$package"
+	time bash scripts/app.sh $app
+	package=$(ls out/release/$app-*.hpkg)
 	curl -sS -T "$package" "$host/out/release/${package##*/}"
 done
-step try
-bash scripts/try.sh
 step done

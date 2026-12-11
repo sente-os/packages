@@ -8,3 +8,5 @@ decompress
 cmarkit
 yojson
 mlx
+alcotest
+qcheck-alcotest

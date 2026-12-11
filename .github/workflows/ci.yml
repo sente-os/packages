@@ -1,194 +1,53 @@
+# The packages pkgman installs: those the registry names, fetched, checked and
+# installed, and on main published at pkg.getsente.io.
 name: ci
 
 on:
   push:
     branches: [main]
-    paths: [apps]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-env: # the air/OS that arm64 packages are built in
-  RELEASE: image-arm64-20261210060858-54db0e0555
-  SHA256: f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df
-
 concurrency:
-  group: ci
+  group: ci-${{ github.ref }}
 
 jobs:
-  haiku-amd64:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: tools
-        with:
-          path: out/tools
-          key: haiku-amd64-${{ hashFiles('packages/lib.sh', 'packages/ocaml/**', 'packages/dune/**', 'packages/opam/**', 'patches/**') }}
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: libraries
-        with:
-          path: out/libraries
-          key: haiku-amd64-libraries-${{ hashFiles('packages/lib.sh', 'packages/ocaml/**', 'packages/dune/**', 'packages/opam/**', 'patches/**', 'opam/**', 'provision/**') }}
-          restore-keys: haiku-amd64-libraries-
-      - if: steps.tools.outputs.cache-hit != 'true'
-        run: bash scripts/fetch.sh ocaml dune opam
-      - run: |
-          bash scripts/fetch_apps.sh
-          bash scripts/check.sh
-          bash scripts/fetch.sh $(grep -v '^#' ports)
-      - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
-        with:
-          operating_system: haiku
-          version: r1beta6
-          cpu_count: 4
-          memory: 8G
-      - shell: cpa.sh {0}
-        run: bash scripts/build.sh tools
-      - if: steps.tools.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: out/tools
-          key: ${{ steps.tools.outputs.cache-primary-key }}
-      - shell: cpa.sh {0}
-        run: bash scripts/build.sh libraries
-      - if: steps.libraries.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: out/libraries
-          key: ${{ steps.libraries.outputs.cache-primary-key }}
-      - shell: cpa.sh {0}
-        run: bash scripts/build.sh apps
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages-haiku-amd64
-          path: out/release/*.hpkg
-          if-no-files-found: error
-
-  airos-image:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: image
-        with:
-          path: out/image/airos.qcow2
-          key: airos-arm64-${{ env.SHA256 }}-${{ hashFiles('arm64/inject.sh', 'arm64/boot.sh') }}
-          lookup-only: true
-      - if: steps.image.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p out/image
-          curl -fsSL -o "$RUNNER_TEMP/airos.iso.xz" "https://github.com/airos-works/haiku/releases/download/$RELEASE/airos-arm64.iso.xz"
-          echo "$SHA256  $RUNNER_TEMP/airos.iso.xz" | sha256sum -c
-          xz -dT0 "$RUNNER_TEMP/airos.iso.xz"
-          # The BFS partition: 8192 sectors in, 6291456 long.
-          dd if="$RUNNER_TEMP/airos.iso" of=out/image/bfs.img bs=1M skip=4 count=3072 status=none
-          ls -l out/image "$RUNNER_TEMP/airos.iso"
-      - if: steps.image.outputs.cache-hit != 'true'
-        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
-        with:
-          operating_system: haiku
-          version: r1beta6
-          memory: 4G
-      - if: steps.image.outputs.cache-hit != 'true'
-        shell: cpa.sh {0}
-        run: bash arm64/inject.sh
-      - if: steps.image.outputs.cache-hit != 'true'
-        run: |
-          grep -aq 'x-vnd.sente-build' out/image/bfs.img
-          dd if=out/image/bfs.img of="$RUNNER_TEMP/airos.iso" bs=1M seek=4 conv=notrunc status=none
-          sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy qemu-utils > /dev/null
-          qemu-img convert -c -O qcow2 "$RUNNER_TEMP/airos.iso" out/image/airos.qcow2
-          ls -l out/image
-      - if: steps.image.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: out/image/airos.qcow2
-          key: ${{ steps.image.outputs.cache-primary-key }}
-
-  airos-arm64:
-    needs: airos-image
-    runs-on: ubuntu-24.04
-    timeout-minutes: 355
-    permissions:
-      contents: write # to read the draft release the tools are in
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: out/image/airos.qcow2
-          key: airos-arm64-${{ env.SHA256 }}-${{ hashFiles('arm64/inject.sh', 'arm64/boot.sh') }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: libraries
-        with:
-          path: out/libraries
-          key: airos-arm64-libraries-${{ hashFiles('opam/**', 'provision/**') }}
-          restore-keys: airos-arm64-libraries-
-      - run: gh release download arm64-tools -D out/tools
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-      # Of the sources the runner lists, only Ubuntu's are needed.
-      - run: sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
-      - run: |
-          bash scripts/fetch_apps.sh
-          bash scripts/check.sh
-          bash scripts/fetch.sh $(grep -v '^#' ports)
-      - run: bash arm64/run.sh
-        timeout-minutes: 340
-      - if: always() && steps.libraries.outputs.cache-hit != 'true' && hashFiles('out/libraries/opam.tar.gz') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: out/libraries
-          key: ${{ steps.libraries.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: packages-airos-arm64
-          path: out/release/*.hpkg
-          if-no-files-found: error
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: airos-log
-          path: out/serial.log
-
-  store:
-    needs: [haiku-amd64, airos-arm64]
-    if: github.ref == 'refs/heads/main'
+  check:
+    outputs:
+      packages: ${{ steps.gather.outputs.packages }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: https://pkg.getsente.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: out/built
-          pattern: packages-*
-      - run: bash store/gather.sh
+      - id: gather
+        run: |
+          bash store/gather.sh
+          echo "packages=$(find out/store -name '*.hpkg' | wc -l | grep -vx 0)" >> "$GITHUB_OUTPUT"
       - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         with:
           operating_system: haiku
           version: r1beta6
       - shell: cpa.sh {0}
         run: bash store/index.sh
-      - run: rm -rf out/built && ls -lR out/store
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: out/store
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.packages != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://pkg.getsente.io
+    steps:
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

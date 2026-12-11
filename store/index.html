@@ -11,14 +11,7 @@ pre { background: light-dark(#eee, #222); padding: 1em; overflow: auto; border-r
 <h1>Sente's packages</h1>
 <p>Programs for Haiku and air/OS.</p>
 <ul>
-<li><a href="https://github.com/sente-os/bento">Bento</a> finds, installs and updates apps.</li>
-<li><a href="https://github.com/sente-os/cally">Cally</a> shows the day in Deskbar's tray, and the month and your events when clicked.</li>
-<li><a href="https://github.com/sente-os/ditty">Ditty</a> plays music, in Winamp 2's skins.</li>
-<li><a href="https://github.com/sente-os/games">Games</a> plays console and PC games.</li>
-<li><a href="https://github.com/sente-os/maps">Maps</a> shows the world, and finds places in it.</li>
-<li><a href="https://github.com/sente-os/markdown">Markdown</a> reads and edits Markdown files.</li>
-<li><a href="https://github.com/sente-os/spotty">Spotty</a> finds programs, games and files from Alt+Space.</li>
-<li><a href="https://github.com/sente-os/telly">Telly</a> shows live television.</li>
+@APPS@
 </ul>
 <h2>Install</h2>
 <p>In Terminal, add the packages once.</p>
@@ -27,12 +20,5 @@ pre { background: light-dark(#eee, #222); padding: 1em; overflow: auto; border-r
 <p>On air/OS, 64-bit ARM:</p>
 <pre>pkgman add-repo https://pkg.getsente.io/airos/arm64</pre>
 <p>Then install what you like:</p>
-<pre>pkgman install bento
-pkgman install cally
-pkgman install ditty
-pkgman install games
-pkgman install maps
-pkgman install markdown
-pkgman install spotty
-pkgman install telly</pre>
+<pre>@INSTALL@</pre>
 </html>

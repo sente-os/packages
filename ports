@@ -1,5 +1,5 @@
 # Others' programs and libraries the apps require, built by their own recipes in
-# packages/ and published beside the apps. scripts/check.sh names one missing.
+# packages/ and published beside the apps.
 pdfhummus
 genesis_plus_gx_libretro
 fceumm_libretro
