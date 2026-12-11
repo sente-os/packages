@@ -1,0 +1,50 @@
+# What the apps are built with, kept in the release "toolchain": OCaml, dune,
+# opam and the libraries, a tar a target, and others' packages (ports). Run by
+# hand, when one of them changes.
+name: toolchain
+
+on:
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: Build all of it again, not only what changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolchain
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      airos: true
+      fresh: ${{ inputs.fresh }}
+
+  keep:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+      - run: |
+          gh release view toolchain > /dev/null 2>&1 || gh release create toolchain --prerelease \
+            --title "What the apps are built with" --notes "For building only."
+          for target in haiku-x86_64 airos-arm64; do
+            tar -cf "$target.tar" -C "built/$target" .
+            gh release upload toolchain "$target.tar" --clobber
+          done
+          # A port's file never changes once here: the registry names its sum.
+          for port in built/*/release/*.hpkg; do
+            gh release view toolchain --json assets --jq '.assets[].name' | grep -qxF "${port##*/}" \
+              || gh release upload toolchain "$port"
+          done

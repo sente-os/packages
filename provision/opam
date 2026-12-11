@@ -1,7 +1,12 @@
-guitype.0.2.1
+guitype.0.4.0
 eio
 eio_main
 mtime
 ptime
+zipc
+decompress
 cmarkit
+yojson
 mlx
+alcotest
+qcheck-alcotest

@@ -1,0 +1,163 @@
+# Builds an app's package in Haiku and, for a release, in air/OS too, each
+# tried there; or, with no app, what they are built with (toolchain.yml).
+name: build
+
+on:
+  workflow_call:
+    inputs:
+      app: # the calling repository's package, or none
+        type: string
+        default: ""
+      airos: # for air/OS too, which is emulated, and slow
+        type: boolean
+        default: false
+      fresh: # from nothing, not from the toolchain last kept
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env: # the air/OS that arm64 packages are built in
+  RELEASE: image-arm64-20261210060858-54db0e0555
+  SHA256: f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df
+
+jobs:
+  haiku:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          persist-credentials: false
+      - if: inputs.app != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src/${{ inputs.app }}
+          persist-credentials: false
+      - run: bash scripts/prepare.sh haiku-x86_64 "$APP"
+        env:
+          APP: ${{ inputs.app }}
+          FRESH: ${{ inputs.fresh }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        with:
+          operating_system: haiku
+          version: r1beta6
+          cpu_count: 4
+          memory: 8G
+      - shell: cpa.sh {0}
+        run: bash scripts/build.sh
+      - if: inputs.app == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haiku-x86_64
+          path: |
+            out/tools
+            out/libraries
+            out/release
+          if-no-files-found: error
+          retention-days: 3
+      - if: inputs.app != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: haiku-x86_64
+          path: out/release/${{ inputs.app }}-*.hpkg
+          if-no-files-found: error
+
+  airos-image:
+    if: inputs.airos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: image
+        with:
+          path: out/image/airos.qcow2
+          key: airos-arm64-${{ env.SHA256 }}-${{ hashFiles('arm64/inject.sh', 'arm64/boot.sh') }}
+          lookup-only: true
+      - if: steps.image.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out/image
+          curl -fsSL -o "$RUNNER_TEMP/airos.iso.xz" "https://github.com/airos-works/haiku/releases/download/$RELEASE/airos-arm64.iso.xz"
+          echo "$SHA256  $RUNNER_TEMP/airos.iso.xz" | sha256sum -c
+          xz -dT0 "$RUNNER_TEMP/airos.iso.xz"
+          # The BFS partition: 8192 sectors in, 6291456 long.
+          dd if="$RUNNER_TEMP/airos.iso" of=out/image/bfs.img bs=1M skip=4 count=3072 status=none
+          ls -l out/image "$RUNNER_TEMP/airos.iso"
+      - if: steps.image.outputs.cache-hit != 'true'
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        with:
+          operating_system: haiku
+          version: r1beta6
+          memory: 4G
+      - if: steps.image.outputs.cache-hit != 'true'
+        shell: cpa.sh {0}
+        run: bash arm64/inject.sh
+      - if: steps.image.outputs.cache-hit != 'true'
+        run: |
+          grep -aq 'x-vnd.sente-build' out/image/bfs.img
+          dd if=out/image/bfs.img of="$RUNNER_TEMP/airos.iso" bs=1M seek=4 conv=notrunc status=none
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy qemu-utils > /dev/null
+          qemu-img convert -c -O qcow2 "$RUNNER_TEMP/airos.iso" out/image/airos.qcow2
+          ls -l out/image
+      - if: steps.image.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/image/airos.qcow2
+          key: ${{ steps.image.outputs.cache-primary-key }}
+
+  airos:
+    needs: airos-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          persist-credentials: false
+      - if: inputs.app != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src/${{ inputs.app }}
+          persist-credentials: false
+      - run: bash scripts/prepare.sh airos-arm64 "$APP"
+        env:
+          APP: ${{ inputs.app }}
+          FRESH: ${{ inputs.fresh }}
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/image/airos.qcow2
+          key: airos-arm64-${{ env.SHA256 }}-${{ hashFiles('arm64/inject.sh', 'arm64/boot.sh') }}
+          fail-on-cache-miss: true
+      # Of the sources the runner lists, only Ubuntu's are needed.
+      - run: sudo rm -f /etc/apt/sources.list.d/*microsoft* && sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends qemu-system-arm qemu-efi-aarch64 qemu-utils ipxe-qemu > /dev/null
+      - run: bash arm64/run.sh
+        timeout-minutes: 340
+      - if: inputs.app == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: airos-arm64
+          path: |
+            out/tools
+            out/libraries
+            out/release
+          if-no-files-found: error
+          retention-days: 3
+      - if: inputs.app != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: airos-arm64
+          path: out/release/${{ inputs.app }}-*.hpkg
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: airos-log
+          path: out/serial.log
