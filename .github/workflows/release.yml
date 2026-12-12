@@ -2,7 +2,7 @@
 # and released with them, its ports' too, and published (scripts/publish.sh).
 # A build that fails costs no version. Its caller passes its secrets on, for
 # the App sente-registry, which alone may change sente-os/packages.
-name: release
+name: Release an app
 
 on:
   workflow_call:

@@ -1,6 +1,6 @@
 # The disks the apps are built in, one a system, made and kept in the release
 # "toolchain" (vm/disk.sh). Run by hand, when what they hold changes.
-name: toolchain
+name: Make the build disks
 
 on:
   workflow_dispatch:

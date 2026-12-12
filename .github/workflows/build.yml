@@ -1,6 +1,6 @@
 # Builds an app's package in Haiku and, for a release, in air/OS too, in the
 # disks the toolchain workflow keeps; tries each, and keeps what it built.
-name: build
+name: Build an app
 
 on:
   workflow_call:
