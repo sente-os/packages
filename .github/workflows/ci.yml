@@ -1,6 +1,6 @@
 # The packages pkgman installs: those the registry names, fetched, checked and
 # installed, and on main published at pkg.getsente.io.
-name: ci
+name: Publish the packages
 
 on:
   push:

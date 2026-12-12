@@ -1,6 +1,7 @@
 # Builds an app's main with this branch's workflows and disks, as its own pull
 # request or release would, and releases nothing.
-name: try
+name: Try an app's build
+run-name: Try ${{ inputs.app }}'s build
 
 on:
   workflow_dispatch:
