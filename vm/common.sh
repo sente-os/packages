@@ -17,8 +17,4 @@ install_file() {
 }
 fetch() { curl -fsS -o "$2" "$host/out/$1"; }
 put() { curl -fsS -T "$1" "$host/out/$2"; }
-# A step, said, and the log so far sent, for vm/run.sh to show.
-step() {
-	echo "== $(date +%T) $*"
-	curl -sS -T /tmp/job.log "$host/out/job.log" || true
-}
+step() { echo "== $(date +%T) $*"; }

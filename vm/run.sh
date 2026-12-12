@@ -15,6 +15,9 @@ cat > out/job.sh <<J
 set -o pipefail
 host=http://10.0.2.2:8000
 curl -sS -T /dev/null \$host/out/booted
+# All it says, in its log, sent as it goes for vm/run.sh to show.
+exec > >(tee -a /tmp/job.log) 2>&1
+(while sleep 15; do curl -sS -T /tmp/job.log \$host/out/job.log; done) &
 . /boot/system/boot/SetupEnvironment
 # air/OS starts in 1970 here, when no certificate is valid.
 date -u -s "@\$(curl -fsS \$host/out/now)" > /dev/null
@@ -33,8 +36,8 @@ if ! command -v tar > /dev/null; then
 fi
 rm -rf /boot/home/repo && mkdir -p /boot/home/repo && cd /boot/home/repo
 curl -fsS \$host/out/repo.tar | tar -xf -
-JOB=$job APP=$app TARGET=$target bash vm/$job.sh 2>&1 | tee /tmp/job.log
-code=\${PIPESTATUS[0]}
+JOB=$job APP=$app TARGET=$target bash vm/$job.sh
+code=\$?
 curl -sS -T /tmp/job.log \$host/out/job.log
 echo "finished: \$code"
 curl -sS -T /dev/null \$host/out/finished-\$code
@@ -54,12 +57,14 @@ fi
 qemu=$(bash vm/qemu.sh "$target" "$disk")
 trap 'kill $serve $clock $qemu 2> /dev/null || true' EXIT
 started=$SECONDS shown=0
+# What it has said since it last sent its log.
+show() {
+	[ -f out/job.log ] || return 0
+	tail -n +$((shown + 1)) out/job.log
+	shown=$(wc -l < out/job.log)
+}
 until ls out/finished-* > /dev/null 2>&1; do
-	# Its steps, as it sends its log.
-	if [ -f out/job.log ]; then
-		grep -a '^== ' out/job.log | tail -n +$((shown + 1)) || true
-		shown=$(grep -ac '^== ' out/job.log || true)
-	fi
+	show
 	kill -0 "$qemu" 2> /dev/null || { echo "QEMU stopped"; cat out/qemu.log; exit 1; }
 	if grep -aqE 'PANIC|Kernel Debugging Land' out/serial.log; then sleep 5; tail -n 60 out/serial.log; exit 1; fi
 	if [ ! -f out/booted ] && [ $((SECONDS - started)) -gt 1200 ]; then
@@ -67,7 +72,7 @@ until ls out/finished-* > /dev/null 2>&1; do
 	fi
 	sleep 5
 done
-grep -a '^== ' out/job.log | tail -n +$((shown + 1)) || true
+show
 echo "took $((SECONDS - started)) s"
 if [ "$job" = setup ]; then
 	# Shut down, so that the disk is whole.
