@@ -7,9 +7,10 @@ app=$1
 repository=sente-os/packages
 release=$(gh api "repos/sente-os/$app/releases/latest")
 version=$(jq -r .tag_name <<< "$release")
-line() { # TARGET
-	jq -er --arg name "$app-$version-${1##*/}.hpkg" --arg target "$1" \
-		'.assets[] | select(.name == $name) | "\($target) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"' <<< "$release"
+lines() { # TARGET: each package of the release for it
+	jq -er --arg arch "-${1##*/}.hpkg" --arg target "$1" \
+		'[.assets[] | select(.name | endswith($arch))] | if length == 0 then error("none") else .[] end
+		| "\($target) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"' <<< "$release"
 }
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
@@ -18,7 +19,7 @@ cd "$folder"
 branch=publish-$app-$version
 git switch -q -c "$branch"
 mkdir -p registry
-{ echo "# $(gh api "repos/sente-os/$app" --jq .description)"; line haiku/x86_64; line airos/arm64; } > "registry/$app"
+{ echo "# $(gh api "repos/sente-os/$app" --jq .description)"; lines haiku/x86_64; lines airos/arm64; } > "registry/$app"
 git add registry
 title="Publish $app $version"
 git commit -qm "$title"

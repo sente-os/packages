@@ -1,7 +1,8 @@
 # packages
 
 The packages of Sente's apps, for [Haiku](https://www.haiku-os.org) and
-[air/OS](https://airos.works), at [pkg.getsente.io](https://pkg.getsente.io).
+[air/OS](https://airos.works), at [pkg.getsente.io](https://pkg.getsente.io),
+and the disks the apps are built in.
 
 An app's package is built in its own repository, which releases it, by the
 workflows here. `registry/` names the releases pkgman installs: an app's is
@@ -10,7 +11,22 @@ checks pass.
 
 | Workflow | Does | Runs |
 |---|---|---|
-| `build` | builds and tries an app's package | in each app's pull request |
-| `release` | builds it for both systems, and releases it | in an app, by hand |
+| `build` | builds and tries an app's package, in Haiku, and for a release in air/OS | in each app's pull request |
+| `release` | builds it for both systems, and releases it with its ports | in an app, by hand |
+| `try` | builds an app's main with this branch's workflows and disks | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
-| `toolchain` | keeps what the apps are built with | here, by hand |
+| `toolchain` | makes the disks the apps are built in | here, by hand |
+
+## The disks
+
+A system's disk is the system as its makers release it, with what our apps
+are built with installed: the compiler and tools, OCaml, dune and opam
+(`packages/`), the OCaml libraries (`provision/opam`, `opam/`), and
+PDFHummus, which Markdown links into itself. `toolchain` keeps one a system
+in this repository's release `toolchain`, with the packages of ours it
+installed; an app's build starts a copy, runs `vm/app.sh` in it, and throws
+it away. `vm/` holds all of it, the same for both systems: QEMU, with KVM, for
+Haiku on x86_64; emulated, and slower, for air/OS on arm64.
+
+Make them again when one of those changes: OCaml, guitype or another
+library, a system's release (`vm/disk.sh`).
