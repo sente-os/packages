@@ -15,6 +15,12 @@ x86_64) install gcc gcc_syslibs_devel haiku_devel make m4 gzip bzip2 xz_utils pa
 # Its CMake is ours (vm/disk.sh), as air/OS has none.
 *) install gcc gcc_syslibs_devel make m4 zlib_devel ;;
 esac
+# An update of the system itself takes effect only once it starts again:
+# vm/disk.sh then runs this again.
+if grep -q 'reboot is necessary' /tmp/pkgman.log; then
+	echo "the system asks to start again"
+	exit 3
+fi
 
 # Ours, in the order they need each other: out/tools/list.
 mkdir -p out/tools out/packages
@@ -41,7 +47,7 @@ bash provision/opam.sh
 step pdfhummus
 eval "$(grep '^NAME=' packages/pdfhummus/build.sh)"
 if [ ! -e /boot/system/packages/$NAME-$VERSION-$REVISION-$arch.hpkg ]; then
-	bash packages/pdfhummus/build.sh
+	bash packages/pdfhummus/build.sh || { tail -n 40 ~/src/build/$NAME/*.log; exit 1; }
 	install "$HOME/src/build/out/$NAME-$VERSION-$REVISION-$arch.hpkg"
 fi
 

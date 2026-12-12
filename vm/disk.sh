@@ -102,7 +102,8 @@ make() {
 		grep -q "^$name-" out/tools/files || bash scripts/fetch.sh "$name"
 	done
 	bash scripts/fetch.sh pdfhummus
-	bash vm/run.sh "$target" setup
+	# Again when the system asks to start again (vm/setup.sh).
+	bash vm/run.sh "$target" setup || { [ -f out/finished-3 ] && bash vm/run.sh "$target" setup; }
 }
 
 put() {
