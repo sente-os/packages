@@ -1,8 +1,8 @@
 #!/bin/bash
 # Lays out the store's two repositories in out/store, of the packages the
-# registry names: a file in registry/ a package, with a line for each system it
-# is for, its repository, its URL and its SHA-256. An app's begins with "#" and
-# what it is, for the store's page.
+# registry names: a file in registry/ an app, which begins with "#" and what
+# it is, for the store's page, and has a line for each package of its release,
+# with the repository it is for, its URL and its SHA-256.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 targets="haiku/x86_64 airos/arm64"
@@ -21,8 +21,8 @@ for file in registry/*; do
 			install+="pkgman install $name"$'\n'; continue ;; esac
 		package=${url##*/}
 		case " $targets " in *" $target "*) ;; *) echo "$file: no repository $target" >&2; exit 1 ;; esac
-		case $url in https://github.com/sente-os/*/releases/download/*/"$name"-*-"${target##*/}".hpkg) ;;
-			*) echo "$file: $url is not $name's release for $target" >&2; exit 1 ;; esac
+		case $url in https://github.com/sente-os/"$name"/releases/download/*/*-"${target##*/}".hpkg) ;;
+			*) echo "$file: $url is not of $name's releases, for $target" >&2; exit 1 ;; esac
 		curl -fsSL -o "out/store/$target/packages/$package" "$url"
 		echo "$sum  out/store/$target/packages/$package" | sha256sum -c --quiet
 		echo "$target: $package"

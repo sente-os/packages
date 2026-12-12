@@ -1,0 +1,58 @@
+#!/bin/bash
+# Runs a job in a system's disk, out/TARGET.qcow2, and waits for it:
+# vm/run.sh TARGET JOB [APP]. The job is vm/JOB.sh, run in the system as it
+# boots, from a copy of this repository with src/ in it, and out/store served. What it
+# makes is in out/result; out/job.log is what it said. The setup job changes
+# the disk itself, every other job a copy.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+target=$1 job=$2 app=${3:-}
+mkdir -p out/result out/tools
+(cd out/result && { ls -- *.hpkg 2> /dev/null || true; }) > out/result.list
+[ ! -d out/store ] || (cd out && find store -type f) > out/store.list
+cat > out/job.sh <<J
+#!/bin/bash
+host=http://10.0.2.2:8000
+. /boot/system/boot/SetupEnvironment
+# air/OS starts in 1970 here, when no certificate is valid.
+date -u -s "@\$(curl -fsS \$host/out/now)" > /dev/null
+rm -rf /boot/home/repo && mkdir -p /boot/home/repo && cd /boot/home/repo
+curl -fsS \$host/out/repo.tar | tar -xf -
+JOB=$job APP=$app TARGET=$target bash vm/$job.sh 2>&1 | tee /tmp/job.log
+code=\${PIPESTATUS[0]}
+curl -sS -T /tmp/job.log \$host/out/job.log
+echo "finished: \$code"
+curl -sS -T /dev/null \$host/out/finished-\$code
+if [ $job = setup ]; then sync; shutdown -q; fi
+J
+rm -f out/finished-* out/job.log
+tar -cf out/repo.tar --exclude=./out --exclude=./.git .
+python3 vm/serve.py > out/serve.log 2>&1 &
+serve=$!
+(while sleep 1; do date +%s > out/now.new; mv out/now.new out/now; done) &
+clock=$!
+disk=out/$target.qcow2
+if [ "$job" != setup ]; then
+	qemu-img create -q -f qcow2 -F qcow2 -b "$PWD/$disk" out/run.qcow2
+	disk=out/run.qcow2
+fi
+qemu=$(bash vm/qemu.sh "$target" "$disk")
+trap 'kill $serve $clock $qemu 2> /dev/null || true' EXIT
+tail -F out/serial.log 2> /dev/null | grep --line-buffered -aE 'SENTE:|PANIC|Kernel Debugging Land' &
+started=$SECONDS
+until ls out/finished-* > /dev/null 2>&1; do
+	kill -0 "$qemu" 2> /dev/null || { echo "QEMU stopped"; cat out/qemu.log; exit 1; }
+	if grep -aqE 'PANIC|Kernel Debugging Land' out/serial.log; then sleep 5; tail -n 60 out/serial.log; exit 1; fi
+	if ! grep -aq 'SENTE: booted' out/serial.log && [ $((SECONDS - started)) -gt 1200 ]; then
+		echo "the system did not start in 20 minutes"; tail -n 60 out/serial.log; exit 1
+	fi
+	sleep 5
+done
+echo "took $((SECONDS - started)) s"
+if [ "$job" = setup ]; then
+	# Shut down, so that the disk is whole.
+	for _ in $(seq 120); do kill -0 "$qemu" 2> /dev/null || break; sleep 5; done
+fi
+kill "$qemu" 2> /dev/null || true
+rm -f out/run.qcow2
+[ -f out/finished-0 ]

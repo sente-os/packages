@@ -1,11 +1,11 @@
 #!/bin/bash
 # PDF-Writer, under the name it also goes by: HaikuPorts' pdfwriter is
 # another thing, a printer driver.
-NAME=pdfhummus VERSION=4.9.2 REVISION=1
+NAME=pdfhummus VERSION=4.9.2 REVISION=2
 SUMMARY="PDFHummus, a library that writes PDF files"
 DESCRIPTION="Writes PDF files with text, pictures and links, each font \
-trimmed to what is written in it, with its headers and link library for \
-development: what Markdown exports a document with."
+trimmed to what is written in it: its headers and static library, which \
+Markdown is linked with to export a document."
 LICENSE="Apache v2" COPYRIGHT="2011-2026 Gal Kahana"
 HOMEPAGE="https://github.com/galkahana/PDF-Writer"
 . "$(dirname "$0")/../lib.sh"
@@ -20,18 +20,17 @@ cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE
 	-DPDFHUMMUS_NO_OPENSSL=TRUE -DPDFHUMMUS_NO_TIFF=TRUE > "$WORK/configure.log" 2>&1
 make -C build -j"$JOBS" PDFWriter > "$WORK/build.log" 2>&1
 
-# Linked here, so that what it carries is its own alone: a program's other
-# libraries have another libpng and FreeType.
-SO=libPDFWriter.so.4
-mkdir -p "$STAGE$PREFIX/lib" "$STAGE$PREFIX/develop/lib" \
-	"$STAGE$PREFIX/develop/headers/PDFWriter/freetype"
-carried=$(find build -name 'lib*.a' ! -name libPDFWriter.a)
-g++ -shared -Wl,-soname,$SO -o "$STAGE$PREFIX/lib/$SO.9.2" \
-	-Wl,--whole-archive build/PDFWriter/libPDFWriter.a -Wl,--no-whole-archive $carried \
-	-Wl,--exclude-libs,"$(for a in $carried; do basename "$a"; done | paste -sd: -)" \
-	>> "$WORK/build.log" 2>&1
-ln -s $SO.9.2 "$STAGE$PREFIX/lib/$SO"
-ln -s ../../lib/$SO "$STAGE$PREFIX/develop/lib/libPDFWriter.so"
+# One static library, of it and what it carries, which a program links into
+# itself: it is in the disks the apps are built in, never published.
+mkdir -p "$STAGE$PREFIX/develop/lib" "$STAGE$PREFIX/develop/headers/PDFWriter/freetype"
+{
+	echo "create $STAGE$PREFIX/develop/lib/libPDFWriter.a"
+	for a in build/PDFWriter/libPDFWriter.a $(find build -name 'lib*.a' ! -name libPDFWriter.a); do
+		echo "addlib $a"
+	done
+	echo save
+	echo end
+} | ar -M >> "$WORK/build.log" 2>&1
 cp PDFWriter/*.h "$STAGE$PREFIX/develop/headers/PDFWriter/"
 cp -R FreeType/include/. "$STAGE$PREFIX/develop/headers/PDFWriter/freetype/"
 

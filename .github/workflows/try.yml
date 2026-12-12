@@ -1,0 +1,24 @@
+# Builds an app's main with this branch's workflows and disks, as its own pull
+# request or release would, and releases nothing.
+name: try
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: The app
+        required: true
+      airos:
+        description: In air/OS too
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      app: ${{ inputs.app }}
+      airos: ${{ inputs.airos }}
