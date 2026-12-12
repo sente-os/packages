@@ -7,7 +7,7 @@ set -eo pipefail
 set -u
 app=$APP arch=$(getarch)
 built=$(curl -fsS $host/out/result.list)
-mkdir -p out/result
+mkdir -p out/result out/packages
 
 for recipe in src/$app/package/ports/*/; do
 	[ -d "$recipe" ] || continue

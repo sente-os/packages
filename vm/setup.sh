@@ -16,7 +16,7 @@ x86_64) install gcc gcc_syslibs_devel haiku_devel make m4 gzip bzip2 xz_utils pa
 esac
 
 # Ours, in the order they need each other: out/tools/list.
-mkdir -p out/tools
+mkdir -p out/tools out/packages
 for name in $(curl -fsS $host/out/tools/list); do
 	step $name
 	file=$(curl -fsS $host/out/tools/files | grep -E "^$name-[^-]+-[^-]+-$arch\.hpkg$" || true)

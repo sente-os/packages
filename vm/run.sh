@@ -13,6 +13,7 @@ mkdir -p out/result out/tools
 cat > out/job.sh <<J
 #!/bin/bash
 host=http://10.0.2.2:8000
+curl -sS -T /dev/null \$host/out/booted
 . /boot/system/boot/SetupEnvironment
 # air/OS starts in 1970 here, when no certificate is valid.
 date -u -s "@\$(curl -fsS \$host/out/now)" > /dev/null
@@ -37,7 +38,7 @@ echo "finished: \$code"
 curl -sS -T /dev/null \$host/out/finished-\$code
 if [ $job = setup ]; then sync; shutdown -q; fi
 J
-rm -f out/finished-* out/job.log
+rm -f out/finished-* out/booted out/job.log
 tar -cf out/repo.tar --exclude=./out --exclude=./.git .
 python3 vm/serve.py > out/serve.log 2>&1 &
 serve=$!
@@ -50,16 +51,21 @@ if [ "$job" != setup ]; then
 fi
 qemu=$(bash vm/qemu.sh "$target" "$disk")
 trap 'kill $serve $clock $qemu 2> /dev/null || true' EXIT
-tail -F out/serial.log 2> /dev/null | grep --line-buffered -aE 'SENTE:|PANIC|Kernel Debugging Land' &
-started=$SECONDS
+started=$SECONDS shown=0
 until ls out/finished-* > /dev/null 2>&1; do
+	# Its steps, as it sends its log.
+	if [ -f out/job.log ]; then
+		grep -a '^== ' out/job.log | tail -n +$((shown + 1)) || true
+		shown=$(grep -ac '^== ' out/job.log || true)
+	fi
 	kill -0 "$qemu" 2> /dev/null || { echo "QEMU stopped"; cat out/qemu.log; exit 1; }
 	if grep -aqE 'PANIC|Kernel Debugging Land' out/serial.log; then sleep 5; tail -n 60 out/serial.log; exit 1; fi
-	if ! grep -aq 'SENTE: booted' out/serial.log && [ $((SECONDS - started)) -gt 1200 ]; then
+	if [ ! -f out/booted ] && [ $((SECONDS - started)) -gt 1200 ]; then
 		echo "the system did not start in 20 minutes"; tail -n 60 out/serial.log; exit 1
 	fi
 	sleep 5
 done
+grep -a '^== ' out/job.log | tail -n +$((shown + 1)) || true
 echo "took $((SECONDS - started)) s"
 if [ "$job" = setup ]; then
 	# Shut down, so that the disk is whole.
