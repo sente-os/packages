@@ -47,14 +47,14 @@ jobs:
           rm -f out/result/"$APP"-*.hpkg
       - run: bash vm/prepare.sh "$TARGET" "$APP"
       - run: bash vm/run.sh "$TARGET" app "$APP"
-        timeout-minutes: 340
+        timeout-minutes: 120
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
           path: out/result/*.hpkg
           if-no-files-found: error
           retention-days: 3
-      - if: failure()
+      - if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}-log

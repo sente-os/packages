@@ -36,7 +36,7 @@ jobs:
       - run: bash vm/disk.sh make "$TARGET"
         timeout-minutes: 330
       - run: bash vm/disk.sh put "$TARGET"
-      - if: failure()
+      - if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}-log
