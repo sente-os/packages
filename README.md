@@ -5,14 +5,16 @@ The packages of Sente's apps, for [Haiku](https://www.haiku-os.org) and
 and the disks the apps are built in.
 
 An app's package is built in its own repository, which releases it, by the
-workflows here. `registry/` names the releases pkgman installs: an app's is
-published by `scripts/publish.sh <app>`, whose pull request merges once its
-checks pass.
+workflows here. `registry/` names the releases pkgman installs: a release
+publishes itself, by a pull request the App sente-registry opens here
+(`scripts/publish.sh`), which merges once its checks pass. An app's
+`release.yml` passes its secrets on (`secrets: inherit`), the App's key among
+them.
 
 | Workflow | Does | Runs |
 |---|---|---|
 | `build` | builds and tries an app's package, in Haiku, and for a release in air/OS | in each app's pull request |
-| `release` | builds it for both systems, and releases it with its ports | in an app, by hand |
+| `release` | builds it for both systems, releases it with its ports, and publishes it | in an app, by hand |
 | `try` | builds an app's main with this branch's workflows and disks | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
 | `toolchain` | makes the disks the apps are built in | here, by hand |

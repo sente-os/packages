@@ -1,5 +1,7 @@
 # An app's release: its packages for each system, built and tried, then tagged
-# and released with them, its ports' too. A build that fails costs no version.
+# and released with them, its ports' too, and published (scripts/publish.sh).
+# A build that fails costs no version. Its caller passes its secrets on, for
+# the App sente-registry, which alone may change sente-os/packages.
 name: release
 
 on:
@@ -24,12 +26,15 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: built
           pattern: "*-*64"
-      - env:
+      - id: release
+        env:
           APP: ${{ inputs.app }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -37,4 +42,30 @@ jobs:
           package=$(echo built/haiku-x86_64/"$APP"-*-x86_64.hpkg)
           version=${package##*/"$APP"-} version=${version%-x86_64.hpkg}
           test -f "built/airos-arm64/$APP-$version-arm64.hpkg"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes built/*/*.hpkg
+
+  publish:
+    needs: release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.REGISTRY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
+          owner: sente-os
+          repositories: packages
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          persist-credentials: false
+      - env:
+          APP: ${{ inputs.app }}
+          VERSION: ${{ needs.release.outputs.version }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          BOT: ${{ steps.app.outputs.app-slug }}[bot]
+        run: |
+          export GIT_AUTHOR_NAME="$BOT" GIT_COMMITTER_NAME="$BOT"
+          export GIT_AUTHOR_EMAIL="$BOT@users.noreply.github.com" GIT_COMMITTER_EMAIL="$BOT@users.noreply.github.com"
+          bash scripts/publish.sh "$APP" "$VERSION"

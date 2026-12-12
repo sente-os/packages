@@ -1,11 +1,12 @@
 #!/bin/bash
-# Publishes an app's last release: opens the pull request that has the
-# registry name it, which merges once its checks pass. Run on your own
-# machine: scripts/publish.sh cally
+# Publishes an app's release, its last if no VERSION is given: opens the pull
+# request that has the registry name it, which merges once its checks pass.
+# A release runs it (release.yml), with the token of the App sente-registry;
+# run on your own machine, it is yours: scripts/publish.sh cally [VERSION]
 set -euo pipefail
-app=$1
+app=$1 version=${2:-}
 repository=sente-os/packages
-release=$(gh api "repos/sente-os/$app/releases/latest")
+release=$(gh api "repos/sente-os/$app/releases/${version:+tags/}${version:-latest}")
 version=$(jq -r .tag_name <<< "$release")
 lines() { # TARGET: each package of the release for it
 	jq -er --arg arch "-${1##*/}.hpkg" --arg target "$1" \
@@ -14,16 +15,27 @@ lines() { # TARGET: each package of the release for it
 }
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
-git clone -q --depth 1 "git@github.com:$repository.git" "$folder"
+if [ -n "${GH_TOKEN:-}" ]; then
+	url="https://x-access-token:$GH_TOKEN@github.com/$repository.git"
+else
+	url="git@github.com:$repository.git"
+fi
+git clone -q --depth 1 "$url" "$folder"
 cd "$folder"
 branch=publish-$app-$version
 git switch -q -c "$branch"
 mkdir -p registry
 { echo "# $(gh api "repos/sente-os/$app" --jq .description)"; lines haiku/x86_64; lines airos/arm64; } > "registry/$app"
 git add registry
+if git diff --cached --quiet; then
+	echo "$app $version is published already"
+	exit 0
+fi
 title="Publish $app $version"
 git commit -qm "$title"
-git push -q origin "$branch"
-gh pr create -R $repository --base main --head "$branch" --title "$title" \
-	--body "https://github.com/sente-os/$app/releases/tag/$version"
+git push -q --force origin "$branch"
+if [ -z "$(gh pr list -R $repository --head "$branch" --state open --json number --jq '.[].number')" ]; then
+	gh pr create -R $repository --base main --head "$branch" --title "$title" \
+		--body "https://github.com/sente-os/$app/releases/tag/$version"
+fi
 gh pr merge "$branch" -R $repository --squash --auto
