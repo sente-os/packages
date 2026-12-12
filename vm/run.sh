@@ -16,8 +16,10 @@ set -o pipefail
 host=http://10.0.2.2:8000
 curl -sS -T /dev/null \$host/out/booted
 # All it says, in its log, sent as it goes for vm/run.sh to show.
-exec > >(tee -a /tmp/job.log) 2>&1
+: > /tmp/job.log
 (while sleep 15; do curl -sS -T /tmp/job.log \$host/out/job.log; done) &
+sender=\$!
+{
 . /boot/system/boot/SetupEnvironment
 # air/OS starts in 1970 here, when no certificate is valid.
 date -u -s "@\$(curl -fsS \$host/out/now)" > /dev/null
@@ -37,7 +39,9 @@ fi
 rm -rf /boot/home/repo && mkdir -p /boot/home/repo && cd /boot/home/repo
 curl -fsS \$host/out/repo.tar | tar -xf -
 JOB=$job APP=$app TARGET=$target bash vm/$job.sh
+} 2>&1 | tee /tmp/job.log
 code=\$?
+kill \$sender
 curl -sS -T /tmp/job.log \$host/out/job.log
 echo "finished: \$code"
 curl -sS -T /dev/null \$host/out/finished-\$code

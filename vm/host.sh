@@ -1,13 +1,13 @@
 #!/bin/bash
-# On the CI's Ubuntu: what starting a system's disk takes, QEMU for TARGET,
-# KVM for Haiku's, and ssh with a password for the Haiku it starts from.
+# On the CI's Ubuntu: what starting a system's disk takes, QEMU and UEFI for
+# TARGET, KVM, and ssh with a password for the Haiku that installs it.
 set -euo pipefail
 target=$1
 # Of the sources the runner lists, only Ubuntu's are needed.
 sudo rm -f /etc/apt/sources.list.d/*microsoft*
 sudo apt-get update -q > /dev/null
 case $target in
-haiku-x86_64) qemu=qemu-system-x86 ;;
+haiku-x86_64) qemu="qemu-system-x86 ovmf" ;;
 airos-arm64) qemu="qemu-system-arm qemu-efi-aarch64 qemu-system-x86" ;;
 esac
 sudo apt-get install -qy --no-install-recommends $qemu qemu-utils ipxe-qemu sshpass > /dev/null

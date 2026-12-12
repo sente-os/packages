@@ -2,11 +2,13 @@
 # The disks the apps are built in, one a system, kept in sente-os/packages'
 # release "toolchain": vm/disk.sh make|get|put TARGET.
 #
-# make: the system as its makers release it, run vm/boot.sh at boot, with
-# what vm/setup.sh installs; or the disk last kept, set up again, when it
-# starts from the same release and FRESH is not "true". Haiku's starts from
-# the disk cross-platform-actions installs Haiku R1/beta6 on, which has ssh;
-# air/OS's from its image, which that Haiku changes.
+# make: the system as its makers release it, installed on a new disk of 12 GiB
+# (vm/layout.py, vm/install.sh) to run vm/boot.sh at boot, with what
+# vm/setup.sh installs; or the disk last kept, set up again, when it starts
+# from the same release and FRESH is not "true". Both are made the same way:
+# Haiku R1/beta6 from haiku-os.org, air/OS from its release. The Haiku that
+# installs them is the disk cross-platform-actions installs Haiku on, which
+# has ssh; nothing of it is kept.
 # get: the disk last kept, as out/TARGET.qcow2.
 # put: keeps out/TARGET.qcow2, in parts GitHub's limit allows, named in
 # TARGET.disk with their SHA-256, and the packages of ours it was made with.
@@ -14,16 +16,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 command=$1 target=$2
 repository=sente-os/packages release=toolchain
-HAIKU_URL=https://github.com/cross-platform-actions/haiku-builder/releases/download/v0.2.0/haiku-r1beta6-x86-64.qcow2
-HAIKU_SHA256=ea06282c9c17ab9e9f87ef0a500effb18a4490633329590a2c89ab36723a6c59
-AIROS_RELEASE=image-arm64-20261210060858-54db0e0555
-AIROS_SHA256=f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df
+HELPER_URL=https://github.com/cross-platform-actions/haiku-builder/releases/download/v0.2.0/haiku-r1beta6-x86-64.qcow2
+HELPER_SHA256=ea06282c9c17ab9e9f87ef0a500effb18a4490633329590a2c89ab36723a6c59
 case $target in
-haiku-x86_64) arch=x86_64 from=$HAIKU_SHA256 tools="ocaml dune opam" ;;
-airos-arm64) arch=arm64 from=$AIROS_SHA256
-	tools="gzip tar bzip2 xz patch diffutils libarchive pkgconf cmake ocaml dune opam libglvnd_devel" ;;
+haiku-x86_64) arch=x86_64 name=Haiku tools="ocaml dune opam"
+	image_url=https://haiku-release.cdn.haiku-os.org/r1beta6/haiku-r1beta6-x86_64-anyboot.iso
+	image_sha256=bb7743474fd175aea511be1799764ba054465285bbdf54c4722ca61d1fb4f5c9 ;;
+airos-arm64) arch=arm64 name=airOS
+	tools="gzip tar bzip2 xz patch diffutils libarchive pkgconf cmake ocaml dune opam libglvnd_devel"
+	image_url=https://github.com/airos-works/haiku/releases/download/image-arm64-20261210060858-54db0e0555/airos-arm64.iso.xz
+	image_sha256=f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df ;;
 *) echo "no system $target" >&2; exit 1 ;;
 esac
+# What a disk starts from, which a disk last kept names.
+from="$image_sha256 installed"
 mkdir -p out/tools
 gh() { command gh "$@" -R $repository; }
 
@@ -49,15 +55,15 @@ haiku_ssh() {
 		-o LogLevel=ERROR -o ConnectTimeout=10 -p 2222 user@127.0.0.1 "$@"
 }
 
-# Starts Haiku's disk, with another, and runs what stdin says in it by ssh,
+# Starts the helper, with the disks given, and runs vm/install.sh in it by ssh,
 # then shuts it down.
-in_haiku() { # DISK [EXTRA_DISK]
+in_helper() { # EXTRA_DISK...
 	local qemu
-	qemu=$(bash vm/qemu.sh haiku-x86_64 "$@")
+	qemu=$(bash vm/qemu.sh helper out/helper.qcow2 "$@")
 	for _ in $(seq 120); do haiku_ssh true < /dev/null 2> /dev/null && break; sleep 5; done
-	haiku_ssh 'cat > /tmp/boot.sh' < vm/boot.sh
-	haiku_ssh 'cat > /tmp/hook.sh' < vm/hook.sh
-	haiku_ssh bash -s
+	local file
+	for file in boot hook install; do haiku_ssh "cat > /tmp/$file.sh" < vm/$file.sh; done
+	haiku_ssh bash /tmp/install.sh $name /tmp/hook.sh /tmp/boot.sh < /dev/null
 	haiku_ssh 'shutdown -q' < /dev/null || true
 	for _ in $(seq 60); do kill -0 "$qemu" 2> /dev/null || return 0; sleep 5; done
 	kill "$qemu"
@@ -68,36 +74,16 @@ make() {
 		echo "setting up the disk last kept again"
 	else
 		echo "making the disk from the system's release"
-		download "$HAIKU_URL" "$HAIKU_SHA256" out/haiku.qcow2
-		case $target in
-		haiku-x86_64)
-			mv out/haiku.qcow2 "out/$target.qcow2"
-			echo 'bash /tmp/hook.sh /boot /tmp/boot.sh' | in_haiku "out/$target.qcow2"
-			;;
-		airos-arm64)
-			download "https://github.com/airos-works/haiku/releases/download/$AIROS_RELEASE/airos-arm64.iso.xz" \
-				$AIROS_SHA256 out/airos.iso.xz
-			xz -dT0 out/airos.iso.xz
-			# Its system's volume: 8192 sectors in, 6291456 long.
-			dd if=out/airos.iso of=out/bfs.img bs=1M skip=4 count=3072 status=none
-			in_haiku out/haiku.qcow2 out/bfs.img <<-'J'
-				set -eux
-				mkdir -p /airos
-				for raw in $(find /dev/disk -name raw); do
-					if mount -t bfs "$raw" /airos 2> /dev/null; then
-						[ -d /airos/system/packages ] && break
-						unmount /airos
-					fi
-				done
-				bash /tmp/hook.sh /airos /tmp/boot.sh
-				unmount /airos
-			J
-			grep -aq 'x-vnd.sente-build' out/bfs.img
-			dd if=out/bfs.img of=out/airos.iso bs=1M seek=4 conv=notrunc status=none
-			qemu-img convert -O qcow2 out/airos.iso "out/$target.qcow2"
-			rm out/airos.iso out/bfs.img out/haiku.qcow2
-			;;
+		download "$HELPER_URL" "$HELPER_SHA256" out/helper.qcow2
+		case $image_url in
+		*.xz) download "$image_url" "$image_sha256" out/image.iso.xz && xz -dT0 out/image.iso.xz ;;
+		*) download "$image_url" "$image_sha256" out/image.iso ;;
 		esac
+		python3 vm/layout.py out/image.iso out/disk.raw
+		in_helper out/image.iso out/disk.raw
+		grep -aq 'x-vnd.sente-build' out/disk.raw
+		qemu-img convert -O qcow2 out/disk.raw "out/$target.qcow2"
+		rm out/image.iso out/disk.raw out/helper.qcow2
 	fi
 	# Ours, kept beside the disks, and the OCaml libraries of the build tools
 	# this replaces, which a first disk starts from.
@@ -116,7 +102,8 @@ make() {
 		grep -q "^$name-" out/tools/files || bash scripts/fetch.sh "$name"
 	done
 	bash scripts/fetch.sh pdfhummus
-	bash vm/run.sh "$target" setup
+	# Again when the system asks to start again (vm/setup.sh).
+	bash vm/run.sh "$target" setup || { [ -f out/finished-3 ] && bash vm/run.sh "$target" setup; }
 }
 
 put() {
@@ -132,10 +119,16 @@ put() {
 		gh release view $release --json assets --jq '.assets[].name' | grep -qxF "${tool##*/}" \
 			|| gh release upload $release "$tool"
 	done
+	# The disk before stays, for builds that began with it: its parts are
+	# deleted only when a later disk replaces this one.
+	local keep=""
+	if gh release download $release -p "$target.disk" -O out/previous.disk --clobber 2> /dev/null; then
+		keep=$(tail -n +2 out/previous.disk | cut -d' ' -f2)
+	fi
 	gh release upload $release "out/$target.disk" --clobber
-	# The parts of the disks before, which nothing names now.
 	gh release view $release --json assets --jq '.assets[].name' \
 		| { grep -E "^$target-[0-9]+\.qcow2\.[0-9]+$" || true; } | { grep -v "^$target-$stamp\." || true; } \
+		| { grep -vxF "$keep" || true; } \
 		| while read -r old; do gh release delete-asset $release "$old" -y; done
 	cat "out/$target.disk"
 }
