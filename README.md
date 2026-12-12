@@ -21,14 +21,17 @@ them.
 
 ## The disks
 
-A system's disk is the system as its makers release it, with what our apps
-are built with installed: the compiler and tools, OCaml, dune and opam
+A system's disk is the system as its makers release it, Haiku R1/beta6 from
+haiku-os.org and air/OS from its release, installed on a new disk of 12 GiB
+as Haiku's Installer does, with what our apps are built with installed: the compiler and tools, OCaml, dune and opam
 (`packages/`), the OCaml libraries (`provision/opam`, `opam/`), and
 PDFHummus, which Markdown links into itself. `toolchain` keeps one a system
 in this repository's release `toolchain`, with the packages of ours it
 installed; an app's build starts a copy, runs `vm/app.sh` in it, and throws
-it away. `vm/` holds all of it, the same for both systems: QEMU, with KVM, for
-Haiku on x86_64; emulated, and slower, for air/OS on arm64.
+it away. `vm/` holds all of it, the same for both systems: each starts from
+UEFI and an NVMe disk in QEMU, with KVM for Haiku on x86_64, emulated, and
+slower, for air/OS on arm64. An image is installed, not started itself: a
+system started from its image keeps nothing it writes.
 
 Make them again when one of those changes: OCaml, guitype or another
 library, a system's release (`vm/disk.sh`).
