@@ -135,7 +135,7 @@ put() {
 	gh release upload $release "out/$target.disk" --clobber
 	# The parts of the disks before, which nothing names now.
 	gh release view $release --json assets --jq '.assets[].name' \
-		| grep -E "^$target-[0-9]+\.qcow2\.[0-9]+$" | grep -v "^$target-$stamp\." \
+		| { grep -E "^$target-[0-9]+\.qcow2\.[0-9]+$" || true; } | { grep -v "^$target-$stamp\." || true; } \
 		| while read -r old; do gh release delete-asset $release "$old" -y; done
 	cat "out/$target.disk"
 }
