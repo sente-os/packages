@@ -16,6 +16,18 @@ host=http://10.0.2.2:8000
 . /boot/system/boot/SetupEnvironment
 # air/OS starts in 1970 here, when no certificate is valid.
 date -u -s "@\$(curl -fsS \$host/out/now)" > /dev/null
+# air/OS has no tar until ours is installed (vm/setup.sh).
+if ! command -v tar > /dev/null; then
+	file=\$(curl -fsS \$host/out/tools/files | grep '^tar-')
+	curl -fsS -o /tmp/\$file \$host/out/tools/\$file
+	# The system changes packages of its own as it first starts, and refuses
+	# others' meanwhile.
+	for _ in \$(seq 30); do
+		pkgman install -y /tmp/\$file 2>&1 | tee /tmp/pkgman.log && break
+		grep -q 'already in progress' /tmp/pkgman.log || break
+		sleep 10
+	done
+fi
 rm -rf /boot/home/repo && mkdir -p /boot/home/repo && cd /boot/home/repo
 curl -fsS \$host/out/repo.tar | tar -xf -
 JOB=$job APP=$app TARGET=$target bash vm/$job.sh 2>&1 | tee /tmp/job.log
