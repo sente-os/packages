@@ -12,6 +12,7 @@ mkdir -p out/result out/tools
 [ ! -d out/store ] || (cd out && find store -type f) > out/store.list
 cat > out/job.sh <<J
 #!/bin/bash
+set -o pipefail
 host=http://10.0.2.2:8000
 curl -sS -T /dev/null \$host/out/booted
 . /boot/system/boot/SetupEnvironment
@@ -28,6 +29,7 @@ if ! command -v tar > /dev/null; then
 		grep -q 'already in progress' /tmp/pkgman.log || break
 		sleep 10
 	done
+	command -v tar > /dev/null || { echo "tar did not install" >&2; exit 1; }
 fi
 rm -rf /boot/home/repo && mkdir -p /boot/home/repo && cd /boot/home/repo
 curl -fsS \$host/out/repo.tar | tar -xf -
