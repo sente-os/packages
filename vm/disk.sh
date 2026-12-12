@@ -119,10 +119,16 @@ put() {
 		gh release view $release --json assets --jq '.assets[].name' | grep -qxF "${tool##*/}" \
 			|| gh release upload $release "$tool"
 	done
+	# The disk before stays, for builds that began with it: its parts are
+	# deleted only when a later disk replaces this one.
+	local keep=""
+	if gh release download $release -p "$target.disk" -O out/previous.disk --clobber 2> /dev/null; then
+		keep=$(tail -n +2 out/previous.disk | cut -d' ' -f2)
+	fi
 	gh release upload $release "out/$target.disk" --clobber
-	# The parts of the disks before, which nothing names now.
 	gh release view $release --json assets --jq '.assets[].name' \
 		| { grep -E "^$target-[0-9]+\.qcow2\.[0-9]+$" || true; } | { grep -v "^$target-$stamp\." || true; } \
+		| { grep -vxF "$keep" || true; } \
 		| while read -r old; do gh release delete-asset $release "$old" -y; done
 	cat "out/$target.disk"
 }
