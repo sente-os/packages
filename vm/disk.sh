@@ -21,7 +21,7 @@ AIROS_SHA256=f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df
 case $target in
 haiku-x86_64) arch=x86_64 from=$HAIKU_SHA256 tools="ocaml dune opam" ;;
 airos-arm64) arch=arm64 from=$AIROS_SHA256
-	tools="gzip tar bzip2 xz patch diffutils libarchive pkgconf ocaml dune opam libglvnd_devel" ;;
+	tools="gzip tar bzip2 xz patch diffutils libarchive pkgconf cmake ocaml dune opam libglvnd_devel" ;;
 *) echo "no system $target" >&2; exit 1 ;;
 esac
 mkdir -p out/tools

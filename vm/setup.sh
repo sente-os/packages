@@ -12,7 +12,8 @@ step packages of the system
 case $arch in
 x86_64) install gcc gcc_syslibs_devel haiku_devel make m4 gzip bzip2 xz_utils patch \
 	diffutils unzip pkgconfig cmake devel:libcurl openssl3_devel cmd:nasm devel:libgl ;;
-*) install gcc gcc_syslibs_devel make m4 zlib_devel cmake ;;
+# Its CMake is ours (vm/disk.sh), as air/OS has none.
+*) install gcc gcc_syslibs_devel make m4 zlib_devel ;;
 esac
 
 # Ours, in the order they need each other: out/tools/list.
