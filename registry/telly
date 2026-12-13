@@ -1,0 +1,3 @@
+# Live television over the internet, for Haiku and air/OS
+haiku/x86_64 https://github.com/sente-os/telly/releases/download/0.1.0/telly-0.1.0-1-x86_64.hpkg e1359b860e65792186754671eb48462c83d548eebaed3557f05612abb56b56a9
+airos/arm64 https://github.com/sente-os/telly/releases/download/0.1.0/telly-0.1.0-1-arm64.hpkg f887bc68e567a02c044ed7e5ecb1fc318d556e126f058f4e964790d0b15dfa8e
