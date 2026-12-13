@@ -102,6 +102,11 @@ create_package() {
 	# command or a library: a name has no spaces.
 	provides+=$'\n'$( (ls apps 2>/dev/null || true) | tr ' ' '_' | sed -n "/^[A-Za-z0-9_.]*$/s/.*/\tapp:& = $VERSION/p")
 	requires=$(printf '\t%s\n' haiku "$@")
+	# The C++ runtime it was built with, or a later one: a system with an
+	# earlier one, as Haiku R1/beta6 is installed, updates it with this.
+	local syslibs
+	syslibs=$(ls /boot/system/packages | sed -n 's/^gcc_syslibs-\([^-]*\)-.*/\1/p' | head -n 1)
+	[ -z "$syslibs" ] || requires+=$'\n\t'"gcc_syslibs >= $syslibs"
 	# Each archive's URL, one a line of source, each quoted; Sente's own
 	# program's source is its home.
 	local source_urls="\"$HOMEPAGE\""

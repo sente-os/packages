@@ -17,7 +17,7 @@ them.
 | `release` | builds it for both systems, releases it with its ports, and publishes it | in an app, by hand |
 | `try` | builds an app's main with this branch's workflows and disks | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
-| `toolchain` | makes the disks the apps are built in | here, by hand |
+| `toolchain` | makes the disks the apps are built in, each kept once Cally builds in it | here, by hand |
 
 ## The disks
 
