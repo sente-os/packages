@@ -1,0 +1,3 @@
+# A reader and editor of Markdown files, for Haiku and air/OS
+haiku/x86_64 https://github.com/sente-os/markdown/releases/download/0.1.0/markdown-0.1.0-1-x86_64.hpkg 816a00a680c7fe7a6d3f016d99ebd1fb39c8158535c9e757c2b11892bbf6a78e
+airos/arm64 https://github.com/sente-os/markdown/releases/download/0.1.0/markdown-0.1.0-1-arm64.hpkg 1cd226c2640ae0668e535f49f8d1b234eabccea12aed7c782036aef3bbef0866
