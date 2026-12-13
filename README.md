@@ -11,10 +11,33 @@ publishes itself, by a pull request the App sente-registry opens here
 `release.yml` passes its secrets on (`secrets: inherit`), the App's key among
 them.
 
+An app's version is semantic, `0.2.0`, the `VERSION` in its
+`package/build.sh`; its tag and release are named for it alone, and its
+packages `<app>-0.2.0-<revision>`. Its `CHANGES.md` has an entry for each
+release, as Hypha's libraries' do, written as the release's notes:
+
+```markdown
+## 0.2.0 (2026-12-20)
+
+A sentence saying what the release is.
+
+### New
+
+- One line for each change a user meets, wrapped as it likes.
+
+### Fixed
+
+- ...
+```
+
+A release refuses a version released already, or one with no entry, before
+it builds anything; its notes are the entry, each item on one line, with how
+to install the app (`scripts/notes.sh`).
+
 | Workflow | Does | Runs |
 |---|---|---|
 | `build` | builds and tries an app's package, in Haiku, and for a release in air/OS | in each app's pull request |
-| `release` | builds it for both systems, releases it with its ports, and publishes it | in an app, by hand |
+| `release` | checks its version and changes, builds it for both systems, releases it with its ports, and publishes it | in an app, by hand |
 | `try` | builds an app's main with this branch's workflows and disks | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
 | `toolchain` | makes the disks the apps are built in, each kept once Cally builds in it | here, by hand |

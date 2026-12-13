@@ -1,6 +1,8 @@
-# An app's release: its packages for each system, built and tried, then tagged
-# and released with them, its ports' too, and published (scripts/publish.sh).
-# A build that fails costs no version. Its caller passes its secrets on, for
+# An app's release: its version, VERSION in its package/build.sh, checked to
+# be new and to head an entry in its CHANGES.md; its packages for each system,
+# built and tried; then tagged with the version and released with them, its
+# ports' too, with its entry as its notes (scripts/notes.sh), and published
+# (scripts/publish.sh). A check or a build that fails costs no version. Its caller passes its secrets on, for
 # the App sente-registry, which alone may change sente-os/packages.
 name: Release an app
 
@@ -15,38 +17,74 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          path: .packages
+          persist-credentials: false
+      - id: check
+        env:
+          APP: ${{ inputs.app }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          eval "$(grep -m1 '^NAME=' package/build.sh)"
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "$VERSION is released already: set the next in package/build.sh" >&2
+            exit 1
+          fi
+          bash .packages/scripts/notes.sh "$APP" "$VERSION" > /dev/null
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
     uses: ./.github/workflows/build.yml
     with:
       app: ${{ inputs.app }}
       airos: true
 
   release:
-    needs: build
+    needs: [check, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    outputs:
-      version: ${{ steps.release.outputs.version }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          path: .packages
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: built
           pattern: "*-*64"
-      - id: release
-        env:
+      - env:
           APP: ${{ inputs.app }}
+          VERSION: ${{ needs.check.outputs.version }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          package=$(echo built/haiku-x86_64/"$APP"-*-x86_64.hpkg)
-          version=${package##*/"$APP"-} version=${version%-x86_64.hpkg}
-          test -f "built/airos-arm64/$APP-$version-arm64.hpkg"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes built/*/*.hpkg
+          # Its package for each system, VERSION at any revision.
+          for arch in x86_64 arm64; do
+            ls built/*/"$APP-$VERSION"-[0-9]*-$arch.hpkg
+          done
+          bash .packages/scripts/notes.sh "$APP" "$VERSION" > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" built/*/*.hpkg
 
   publish:
-    needs: release
+    needs: [check, release]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -62,7 +100,7 @@ jobs:
           persist-credentials: false
       - env:
           APP: ${{ inputs.app }}
-          VERSION: ${{ needs.release.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
           BOT: ${{ steps.app.outputs.app-slug }}[bot]
         run: |
