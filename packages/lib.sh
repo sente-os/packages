@@ -103,9 +103,11 @@ create_package() {
 	provides+=$'\n'$( (ls apps 2>/dev/null || true) | tr ' ' '_' | sed -n "/^[A-Za-z0-9_.]*$/s/.*/\tapp:& = $VERSION/p")
 	requires=$(printf '\t%s\n' haiku "$@")
 	# The C++ runtime it was built with, or a later one: a system with an
-	# earlier one, as Haiku R1/beta6 is installed, updates it with this.
+	# earlier one, as Haiku R1/beta6 is installed, updates it with this. Its
+	# version is the one it provides, which on air/OS its file's name is not.
 	local syslibs
-	syslibs=$(ls /boot/system/packages | sed -n 's/^gcc_syslibs-\([^-]*\)-.*/\1/p' | head -n 1)
+	syslibs=$( { package list -i /boot/system/packages/gcc_syslibs-[0-9]*.hpkg 2> /dev/null || true; } \
+		| sed -n 's/.*provides: gcc_syslibs = \([^ ]*\).*/\1/p' | head -n 1)
 	[ -z "$syslibs" ] || requires+=$'\n\t'"gcc_syslibs >= $syslibs"
 	# Each archive's URL, one a line of source, each quoted; Sente's own
 	# program's source is its home.
