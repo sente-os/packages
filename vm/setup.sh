@@ -10,8 +10,10 @@ step system; uname -a; df -h /boot || df
 
 step packages of the system
 case $arch in
+# zstd_devel for our OCaml, which links it; zlib_devel as air/OS's.
 x86_64) install gcc gcc_syslibs_devel haiku_devel make m4 gzip bzip2 xz_utils patch \
-	diffutils unzip pkgconfig cmake devel:libcurl openssl3_devel cmd:nasm devel:libgl ;;
+	diffutils unzip pkgconfig cmake devel:libcurl openssl3_devel cmd:nasm devel:libgl \
+	zstd_devel zlib_devel ;;
 # Its CMake is ours (vm/disk.sh), as air/OS has none.
 *) install gcc gcc_syslibs_devel make m4 zlib_devel ;;
 esac
