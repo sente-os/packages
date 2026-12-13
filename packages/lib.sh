@@ -31,9 +31,16 @@ cd "$SRC"
 # The packages this one needs to build (packages/<name>/needs).
 bash "$REPO/packages/install_needs.sh" > "$WORK/needs.log"
 
-# The OCaml libraries our programs are built with, for those that call it.
+# The OCaml libraries our programs are built with, for those that call it:
+# those the disk has (provision/opam), then what the app in the current
+# folder asks for, its .opam file's, newest first, guitype among them, which
+# no disk keeps as it is released so often.
 ocaml_libraries() {
-	bash "$REPO/provision/opam.sh" > "$WORK/opam.log" 2>&1
+	{
+		bash "$REPO/provision/opam.sh"
+		opam update -y open-opam
+		opam install -y --deps-only ./
+	} > "$WORK/opam.log" 2>&1
 }
 
 # Haiku's places for what GNU's defaults put in share/.
