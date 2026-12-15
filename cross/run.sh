@@ -11,9 +11,11 @@ shift
 engine=$(command -v docker || command -v podman)
 mkdir -p out/cross/work "out/cross/$target"
 work=${CROSS_WORK:-$PWD/out/cross/work}  # a volume's name, on a Mac
-$engine build -q -t sente-cross - < cross/Containerfile > /dev/null
+. cross/image.sh
+$engine image inspect "$image" > /dev/null 2>&1 \
+	|| $engine build -q -t "$image" - < cross/Containerfile > /dev/null
 for step in "$@"; do
 	[ -f "cross/$step.sh" ] && command=("/repo/cross/$step.sh") || command=(/repo/cross/app.sh "$step")
 	$engine run --rm -e TARGET="$target" -v "$PWD:/repo:ro" -v "$work:/work" \
-		-v "$PWD/out/cross/$target:/out" sente-cross bash "${command[@]}"
+		-v "$PWD/out/cross/$target:/out" "$image" bash "${command[@]}"
 done

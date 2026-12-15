@@ -8,6 +8,8 @@ tar -xf "$(source_of pdfhummus)" -C "$S" --strip-components 1
 cd "$S"
 # Haiku has no byteswap.h, and its own swaps serve.
 sed -i '/<byteswap\.h>/d' LibAesgm/brg_endian.h
+# Its libpng looks at the machine it is built on for the one it is built for.
+sed -i 's/CMAKE_HOST_SYSTEM_PROCESSOR/CMAKE_SYSTEM_PROCESSOR/g' LibPng/CMakeLists.txt
 stamp pdfhummus
 # On the FreeType, libpng, libjpeg and zlib it carries, as air/OS has no
 # headers of the first three; without encryption and TIFF, which the system's

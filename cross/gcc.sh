@@ -1,8 +1,8 @@
 #!/bin/bash
 # The C and C++ cross-compiler for $ARCH, into /work/gcc/$ARCH, by the system's
-# own script; kept until the revision of its source changes.
+# own script; kept until its source's revision or this script changes.
 . /repo/cross/common.sh
-want="$BUILDTOOLS_REVISION $HAIKU_REVISION"
+want="$BUILDTOOLS_REVISION $HAIKU_REVISION $(sha256sum < "$0")"
 [ "$(cat $G/built-from 2> /dev/null)" != "$want" ] || exit 0
 stamp "gcc for $ARCH: its source"
 checkout https://github.com/airos-works/haiku $HAIKU_REVISION /work/source/haiku
