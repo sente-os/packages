@@ -1,8 +1,8 @@
 # An app's release: its version, VERSION in its package/build.sh, checked to
 # be new and to head an entry in its CHANGES.md; its packages for each system,
-# built and tried; then tagged with the version and released with them, its
-# ports' too, with its entry as its notes (scripts/notes.sh), and published
-# (scripts/publish.sh). A check or a build that fails costs no version. Its caller passes its secrets on, for
+# built; then tagged with the version and released with them, with its entry
+# as its notes (scripts/notes.sh), and published (scripts/publish.sh). A check
+# or a build that fails costs no version. Its caller passes its secrets on, for
 # the App sente-registry, which alone may change sente-os/packages.
 name: Release an app
 
@@ -49,7 +49,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       app: ${{ inputs.app }}
-      airos: true
 
   release:
     needs: [check, build]

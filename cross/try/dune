@@ -1,0 +1,15 @@
+(executable
+ (name try)
+ (libraries
+  cmarkit
+  decompress.zl
+  eio
+  eio_main
+  logs
+  logs.fmt
+  mtime
+  mtime.clock.os
+  ptime
+  ptime.clock.os
+  yojson
+  zipc))

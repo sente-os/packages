@@ -1,20 +1,12 @@
-# The disks the apps are built in, one a system, made and kept in the release
-# "toolchain" (vm/disk.sh), each only once Cally builds, passes its tests and
-# starts in it. Run by hand, when what they hold changes.
-name: Make the build disks
+# The toolchain the apps are built with, for each system, made and kept in the
+# release "toolchain" when what it is made from changes (cross/toolchain.sh).
+name: Make the toolchain
 
 on:
+  push:
+    branches: [main]
+    paths: [cross/**, patches/**, opam/**]
   workflow_dispatch:
-    inputs:
-      target:
-        description: The system whose disk to make
-        type: choice
-        options: [both, haiku-x86_64, airos-arm64]
-        default: both
-      fresh:
-        description: From the systems' releases, not from the disks last kept
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -23,41 +15,20 @@ concurrency:
   group: toolchain
 
 jobs:
-  disk:
+  make:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.target == 'both' && '["haiku-x86_64","airos-arm64"]' || format('["{0}"]', inputs.target)) }}
+        target: [haiku-x86_64, airos-arm64]
+    name: ${{ matrix.target }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 120
     env:
       TARGET: ${{ matrix.target }}
-      FRESH: ${{ inputs.fresh }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: sente-os/cally
-          path: src/cally
-          persist-credentials: false
-      - run: bash vm/host.sh "$TARGET"
-      - run: bash vm/disk.sh make "$TARGET"
-        timeout-minutes: 330
-      # The disk is kept only once an app is built in it as a release is.
-      - name: Build Cally in it
-        run: |
-          bash vm/prepare.sh "$TARGET" cally
-          bash vm/run.sh "$TARGET" app cally
-        timeout-minutes: 120
-      - run: bash vm/disk.sh put "$TARGET"
-      - if: failure() || cancelled()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ matrix.target }}-log
-          path: |
-            out/job.log
-            out/serial.log
-            out/qemu.log
+      - run: bash cross/toolchain.sh get "$TARGET"
+      - run: bash cross/toolchain.sh put "$TARGET"

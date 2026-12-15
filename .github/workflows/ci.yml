@@ -1,5 +1,5 @@
 # The packages pkgman installs: those the registry names, fetched, checked and
-# installed, and on main published at pkg.getsente.io.
+# indexed, and on main published at pkg.getsente.io.
 name: Publish the packages
 
 on:
@@ -28,18 +28,14 @@ jobs:
         run: |
           bash store/gather.sh
           echo "packages=$(find out/store -name '*.hpkg' | wc -l | grep -vx 0)" >> "$GITHUB_OUTPUT"
-      - run: bash vm/host.sh haiku-x86_64
-      - run: bash vm/disk.sh get haiku-x86_64
-        env:
-          GH_TOKEN: ${{ github.token }}
       - name: index
         run: |
-          bash vm/run.sh haiku-x86_64 index
-          for repository in haiku/x86_64 airos/arm64; do
-            repo=out/result/$(tr / - <<< $repository).repo
-            [ -f "$repo" ] || continue
-            mv "$repo" out/store/$repository/repo
-            sha256sum out/store/$repository/repo | cut -d' ' -f1 > out/store/$repository/repo.sha256
+          for target in haiku-x86_64:haiku/x86_64 airos-arm64:airos/arm64; do
+            repository=out/store/${target#*:} target=${target%%:*}
+            ls $repository/packages/*.hpkg > /dev/null 2>&1 || continue
+            bash cross/run.sh $target haiku-tools index
+            cp out/cross/$target/repo $repository/repo
+            sha256sum $repository/repo | cut -d' ' -f1 > $repository/repo.sha256
           done
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

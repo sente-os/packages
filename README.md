@@ -2,7 +2,7 @@
 
 The packages of Sente's apps, for [Haiku](https://www.haiku-os.org) and
 [air/OS](https://airos.works), at [pkg.getsente.io](https://pkg.getsente.io),
-and the disks the apps are built in.
+and the toolchain the apps are built with.
 
 An app's package is built in its own repository, which releases it, by the
 workflows here. `registry/` names the releases pkgman installs: a release
@@ -36,28 +36,37 @@ to install the app (`scripts/notes.sh`).
 
 | Workflow | Does | Runs |
 |---|---|---|
-| `build` | builds and tries an app's package, in Haiku, and for a release in air/OS | in each app's pull request |
-| `release` | checks its version and changes, builds it for both systems, releases it with its ports, and publishes it | in an app, by hand |
-| `try` | builds an app's main with this branch's workflows and disks | here, by hand |
+| `build` | builds an app's package for each system | in each app's pull request |
+| `release` | checks its version and changes, builds it, releases it, and publishes it | in an app, by hand |
+| `try` | builds an app with this branch's workflows and toolchain | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
-| `toolchain` | makes the disks the apps are built in, each kept once Cally builds in it | here, by hand |
+| `toolchain` | makes what the apps are built with, and keeps it | here, when `cross/`, `patches/` or `opam/` changes |
 
-## The disks
+## The toolchain
 
-A system's disk is the system as its makers release it, Haiku R1/beta6 from
-haiku-os.org and air/OS from its release, installed on a new disk of 12 GiB
-as Haiku's Installer does, with what our apps are built with installed: the compiler and tools, OCaml, dune and opam
-(`packages/`), the OCaml libraries that change seldom (`provision/opam`,
-`opam/`), and
-PDFHummus, which Markdown links into itself. `toolchain` keeps one a system
-in this repository's release `toolchain`, with the packages of ours it
-installed; an app's build starts a copy, runs `vm/app.sh` in it, and throws
-it away. `vm/` holds all of it, the same for both systems: each starts from
-UEFI and an NVMe disk in QEMU, with KVM for Haiku on x86_64, emulated, and
-slower, for air/OS on arm64. An image is installed, not started itself: a
-system started from its image keeps nothing it writes.
+An app is built on Linux, and neither system is started. What builds it is in
+`cross/`, a script a step, which `cross/run.sh TARGET` runs in a container, on
+GitHub or on a Mac:
 
-Make them again when one of those changes: OCaml, a library of
-`provision/opam`, a system's release (`vm/disk.sh`). guitype is not one: an
-app's build installs what its `.opam` file asks for, the newest guitype it
-allows among them, so a release of guitype needs nothing here.
+| Step | Makes |
+|---|---|
+| `gcc` | the C and C++ cross-compiler, from the system's own source |
+| `haiku-tools` | Haiku's `rc`, `xres`, `mimeset`, `package` and their like, for Linux |
+| `sysroot` | the headers and libraries of the system, out of its release image |
+| `pdfhummus` | a library Markdown links into itself |
+| `ocaml` | OCaml's cross-compiler, with our patch |
+| `libraries` | the OCaml libraries the apps share, guitype among them |
+
+A target is a system and an architecture, `cross/targets/<target>`: its
+compiler's name, its system's image and packages, each pinned by its
+SHA-256. Another is another such file, and its name in the workflows.
+`cross/sources` pins everything else that is fetched.
+
+`cross/toolchain.sh` keeps each target's in this repository's release
+`toolchain`, named for a hash of all it is made from. A change to any of it
+makes another, and a build that finds none kept makes its own.
+
+`cross/run.sh TARGET APP` then builds the app in `src/APP`, by its recipe,
+its `package/build.sh`. A recipe says what is in the package, with
+`packages/lib.sh`'s functions: `ocaml_program`, `cxx_program`, `cxx_addon`,
+`deskbar_menu`, `create_package`.

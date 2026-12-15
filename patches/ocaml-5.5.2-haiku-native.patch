@@ -1,8 +1,27 @@
 diff --git a/configure b/configure
-index 3ffe567..e9331ac 100755
+index 3ffe567..8a64787 100755
 --- a/configure
 +++ b/configure
-@@ -18820,6 +18820,10 @@ then :
+@@ -18770,6 +18770,18 @@ case $target in #(
+      ;;
+ esac
+ 
++# Resolve every symbol as a program starts. Haiku links a program so that
++# OCaml code calls its own functions through the PLT, and what resolves one at
++# its first call saves the C calling convention's registers, not OCaml's.
++
++case $target in #(
++  *-*-haiku*) :
++    oc_ldflags="$oc_ldflags -Wl,-z,now"
++     natdynlinkopts="$natdynlinkopts -Wl,-z,now" ;; #(
++  *) :
++     ;;
++esac
++
+ 
+ # Configure native dynlink
+ 
+@@ -18820,6 +18832,10 @@ then :
      natdynlink=true ;; #(
    i[3456]86-*-haiku*) :
      natdynlink=true ;; #(
@@ -13,7 +32,7 @@ index 3ffe567..e9331ac 100755
    arm*-*-linux*) :
      natdynlink=true ;; #(
    arm*-*-freebsd*) :
-@@ -19057,7 +19061,9 @@ case $target in #(
+@@ -19057,7 +19073,9 @@ case $target in #(
    x86_64-*-openbsd*) :
      has_native_backend=yes; arch=amd64; system=openbsd ;; #(
    x86_64-*-haiku*) :
@@ -25,10 +44,26 @@ index 3ffe567..e9331ac 100755
      has_native_backend=yes; arch=arm64; system=macosx ;; #(
    aarch64-*-darwin*) :
 diff --git a/configure.ac b/configure.ac
-index e127823..17ce69a 100644
+index e127823..ba1081c 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -1609,6 +1609,8 @@ AS_IF([test x"$supports_shared_libraries" = 'xtrue'],
+@@ -1581,6 +1581,15 @@ AS_CASE([$target],
+     [oc_ldflags="$oc_ldflags -Wl,-z,nobtcfi"
+      natdynlinkopts="$natdynlinkopts -Wl,-z,nobtcfi"])
+ 
++# Resolve every symbol as a program starts. Haiku links a program so that
++# OCaml code calls its own functions through the PLT, and what resolves one at
++# its first call saves the C calling convention's registers, not OCaml's.
++
++AS_CASE([$target],
++  [*-*-haiku*],
++    [oc_ldflags="$oc_ldflags -Wl,-z,now"
++     natdynlinkopts="$natdynlinkopts -Wl,-z,now"])
++
+ 
+ # Configure native dynlink
+ 
+@@ -1609,6 +1618,8 @@ AS_IF([test x"$supports_shared_libraries" = 'xtrue'],
      [[i[3456]86-*-netbsd*]], [natdynlink=true],
      [x86_64-*-netbsd*], [natdynlink=true],
      [[i[3456]86-*-haiku*]], [natdynlink=true],
@@ -37,7 +72,7 @@ index e127823..17ce69a 100644
      [arm*-*-linux*], [natdynlink=true],
      [arm*-*-freebsd*], [natdynlink=true],
      [earm*-*-netbsd*], [natdynlink=true],
-@@ -1716,7 +1718,9 @@ AS_CASE([$target],
+@@ -1716,7 +1727,9 @@ AS_CASE([$target],
    [x86_64-*-openbsd*],
      [has_native_backend=yes; arch=amd64; system=openbsd],
    [x86_64-*-haiku*],

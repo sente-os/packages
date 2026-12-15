@@ -1,5 +1,4 @@
-# Builds an app's package in Haiku and, for a release, in air/OS too, in the
-# disks the toolchain workflow keeps; tries each, and keeps what it built.
+# Builds an app's package for each system, on Linux (cross/), and keeps them.
 name: Build an app
 
 on:
@@ -8,9 +7,9 @@ on:
       app:
         type: string
         required: true
-      airos: # for air/OS too, which is emulated, and slow
-        type: boolean
-        default: false
+      ref: # its branch or commit; by default the caller's own, or its main
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,9 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.airos && '["haiku-x86_64","airos-arm64"]' || '["haiku-x86_64"]') }}
+        target: [haiku-x86_64, airos-arm64]
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 60
     env:
       APP: ${{ inputs.app }}
       TARGET: ${{ matrix.target }}
@@ -31,33 +30,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sente-os/packages
+          ref: ${{ github.repository == 'sente-os/packages' && github.sha || '' }}
           persist-credentials: false
-      # The app's commit, from its own workflow; its main, from packages'.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sente-os/${{ inputs.app }}
-          ref: ${{ github.repository == format('sente-os/{0}', inputs.app) && github.sha || '' }}
+          ref: ${{ inputs.ref || (github.repository == format('sente-os/{0}', inputs.app) && github.sha || '') }}
           path: src/${{ inputs.app }}
           persist-credentials: false
-      - run: bash vm/host.sh "$TARGET"
-      - run: bash vm/disk.sh get "$TARGET"
-      # Its ports as its last release has them, built again only if changed.
-      - run: |
-          gh release download -R "sente-os/$APP" -p "*-${TARGET#*-}.hpkg" -D out/result 2> /dev/null || true
-          rm -f out/result/"$APP"-*.hpkg
-      - run: bash vm/prepare.sh "$TARGET" "$APP"
-      - run: bash vm/run.sh "$TARGET" app "$APP"
-        timeout-minutes: 120
+      - run: bash cross/toolchain.sh get "$TARGET"
+      - run: bash cross/run.sh "$TARGET" "$APP"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
-          path: out/result/*.hpkg
+          path: out/cross/${{ matrix.target }}/packages/*.hpkg
           if-no-files-found: error
           retention-days: 3
-      - if: failure() || cancelled()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ matrix.target }}-log
-          path: |
-            out/job.log
-            out/serial.log
