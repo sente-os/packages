@@ -11,7 +11,7 @@ command=$1 target=$2
 repository=sente-os/packages release=toolchain
 . "cross/targets/$target"
 key=$({ find cross patches/ocaml-* opam/packages -type f \
-	! -path 'cross/targets/*' ! -name app.sh ! -name toolchain.sh ! -name index.sh; echo "cross/targets/$target"; } \
+	! -path 'cross/targets/*' ! -name app.sh ! -name index.sh; echo "cross/targets/$target"; } \
 	| LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-12)
 asset=toolchain-$target-$key.tar.zst
 
@@ -29,7 +29,9 @@ put)
 		echo "$asset is kept already"
 		exit
 	fi
-	sudo tar --zstd -cf "out/$asset" -C out/cross "work/gcc/$ARCH" work/haiku work/ocaml work/libraries "$target"
+	# package checks a licence's name against those of Haiku's source.
+	sudo tar --zstd -cf "out/$asset" -C out/cross "work/gcc/$ARCH" work/haiku \
+		work/source/haiku/data/system/data/licenses work/ocaml work/libraries "$target"
 	gh release upload $release -R $repository "out/$asset"
 	# The one before stays, for builds that began with it.
 	gh release view $release -R $repository --json assets \
