@@ -24,8 +24,8 @@ haiku-x86_64) arch=x86_64 name=Haiku tools="ocaml dune opam"
 	image_sha256=bb7743474fd175aea511be1799764ba054465285bbdf54c4722ca61d1fb4f5c9 ;;
 airos-arm64) arch=arm64 name=airOS
 	tools="gzip tar bzip2 xz patch diffutils libarchive pkgconf cmake ocaml dune opam libglvnd_devel"
-	image_url=https://github.com/airos-works/haiku/releases/download/image-arm64-20261210060858-54db0e0555/airos-arm64.iso.xz
-	image_sha256=f5baf673251e5699f20dbb4b7863db4d307a72f7019dd002621a8da5c22843df ;;
+	image_url=https://github.com/airos-works/haiku/releases/download/image-arm64-20261215020100-04337216f5/airos-arm64.iso.xz
+	image_sha256=3ef99b4e3d1bb3da1580417ae168989e223eaac0adb0d07c5d9d98ae65fa00b5 ;;
 *) echo "no system $target" >&2; exit 1 ;;
 esac
 # What a disk starts from, which a disk last kept names.
