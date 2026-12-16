@@ -1,0 +1,15 @@
+package	ioquake3
+program	games/ioquake3/ioquake3
+signature	application/x-vnd.ioquake3
+data	Quake III Arena
+data-check	baseq3
+window	--windowed
+full-screen	--fullscreen
+title	Quake III Arena
+developer	id Software
+publisher	Activision
+genre	Shooter
+released	1999-12-02
+description	Fast matches in closed arenas, against the computer's fighters or other people over the network: every fighter for themselves, in teams, or for the other side's flag.\n\nPlayed by ioquake3, the free engine that goes on from id Software's own. It needs the original game's files, from your own copy.
+wikipedia	https://en.wikipedia.org/wiki/Quake_III_Arena
+pictures	
