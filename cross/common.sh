@@ -3,6 +3,7 @@
 set -euo pipefail
 shopt -s inherit_errexit  # and a failure in a $( ) ends the step, as fetch's must
 . "/repo/cross/targets/$TARGET"
+REPOSITORY=${TARGET/-//}  # its folder at pkg.getsente.io
 JOBS=$(nproc)
 # air/OS's source, which Haiku's tools and the C cross-compiler are built
 # from, and its build tools, gcc and binutils with Haiku's changes.

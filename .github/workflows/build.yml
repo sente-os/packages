@@ -19,11 +19,26 @@ permissions:
   contents: read
 
 jobs:
+  targets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      all: ${{ steps.targets.outputs.all }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/packages
+          ref: ${{ github.repository == 'sente-os/packages' && github.sha || '' }}
+          persist-credentials: false
+      - id: targets
+        run: echo "all=$(bash scripts/targets.sh | cut -f1 | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: targets
     strategy:
       fail-fast: false
       matrix:
-        target: [haiku-x86_64, airos-arm64]
+        target: ${{ fromJSON(needs.targets.outputs.all) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:

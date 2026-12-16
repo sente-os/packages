@@ -11,10 +11,10 @@ if [ -n "$port" ]; then file=registry/ports/$port; else file=$listing/release; f
 repository=sente-os/packages
 release=$(gh api "repos/sente-os/$app/releases/${version:+tags/}${version:-latest}")
 version=$(jq -r .tag_name <<< "$release")
-lines() { # TARGET: each package of the release for it
-	jq -er --arg arch "-${1##*/}.hpkg" --arg target "$1" \
-		'[.assets[] | select(.name | endswith($arch))] | if length == 0 then error("none") else .[] end
-		| "\($target) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"' <<< "$release"
+lines() { # TARGET REPOSITORY: each package of the release for it
+	jq -er --arg target "-$1.hpkg" --arg repository "$2" \
+		'[.assets[] | select(.name | endswith($target))] | if length == 0 then error("none") else .[] end
+		| "\($repository) \(.browser_download_url) \(.digest | ltrimstr("sha256:"))"' <<< "$release"
 }
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
@@ -29,7 +29,9 @@ branch=publish-$app-$version
 git switch -q -c "$branch"
 mkdir -p "$(dirname "$file")"
 if [ -z "$port" ]; then about=$(gh api "repos/sente-os/$app" --jq .description); else about=$(jq -r .body <<< "$release" | head -1 | tr -d '\r'); fi
-{ echo "# $about"; lines haiku/x86_64; lines airos/arm64; } > "$file"
+echo "# $about" > "$file"
+bash scripts/targets.sh > "$folder/.git/targets"
+while IFS=$'\t' read -r target folder_of _; do lines "$target" "$folder_of" >> "$file"; done < "$folder/.git/targets"
 if [ -z "$port" ]; then # what the store shows of it, but its screenshots, which are kept here
 	of() { gh api -H "Accept: application/vnd.github.raw" "repos/sente-os/$app/contents/package/$1?ref=$version"; }
 	of build.sh | python3 store/depot.py words "$app" > "$listing/app.json"

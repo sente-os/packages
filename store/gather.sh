@@ -7,7 +7,7 @@
 # out. Beside the repositories goes what Bento shows of each app (depot.py).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-targets="haiku/x86_64 airos/arm64"
+targets=$(bash scripts/targets.sh | cut -f2 | paste -sd' ' -)
 rm -rf out/store
 for target in $targets; do
 	mkdir -p "out/store/$target/packages"
@@ -26,10 +26,11 @@ for file in registry/*/release registry/ports/*; do
 		case $target in \#) [ "$from" = "$name" ] || continue
 			apps+="<li><a href=\"https://github.com/sente-os/$name\">${name^}</a>: $url $sum</li>"$'\n'
 			install+="pkgman install $name"$'\n'; continue ;; esac
-		package=${url##*/}
 		case " $targets " in *" $target "*) ;; *) echo "$file: no repository $target" >&2; exit 1 ;; esac
-		case $url in https://github.com/sente-os/$from/releases/download/*/"$name"-[0-9]*-"${target##*/}".hpkg) ;;
+		case $url in https://github.com/sente-os/$from/releases/download/*/"$name"-[0-9]*-"${target/\//-}".hpkg) ;;
 			*) echo "$file: $url is not of $name's releases, for $target" >&2; exit 1 ;; esac
+		# pkgman knows a package by its architecture, and its release by its target.
+		package=${url##*/} package=${package%-"${target/\//-}".hpkg}-${target##*/}.hpkg
 		curl -fsSL -o "out/store/$target/packages/$package" "$url"
 		echo "$sum  out/store/$target/packages/$package" | sha256sum -c --quiet
 		echo "$target: $package"
@@ -38,5 +39,8 @@ done
 python3 store/depot.py lay-out registry out/store store/repo.info
 page=$(cat store/index.html)
 page=${page/@APPS@/"${apps%$'\n'}"}
+add=$(bash scripts/targets.sh | awk -F '\t' '{
+	printf "<p>On %s:</p>\n<pre>pkgman add-repo https://pkg.getsente.io/%s</pre>\n", $4, $2 }')
+page=${page/@ADD@/"$add"}
 page=${page/@INSTALL@/"${install%$'\n'}"}
 printf '%s\n' "$page" > out/store/index.html

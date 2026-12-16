@@ -81,7 +81,10 @@ GitHub or on a Mac:
 
 A target is a system and an architecture, `cross/targets/<target>`: its
 compiler's name, its system's image and packages, each pinned by its
-SHA-256. Another is another such file, and its name in the workflows.
+SHA-256. Another is another such file, and nothing more: `scripts/targets.sh`
+lists them for the workflows, the releases and the store. Its name is its
+repository's at pkg.getsente.io, `airos-arm64` for `airos/arm64`, and ends the
+names of its packages in a release, as two systems may share an architecture.
 `cross/sources` pins everything else that is fetched.
 
 `cross/toolchain.sh` keeps each target's in this repository's release

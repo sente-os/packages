@@ -23,11 +23,12 @@ import os
 import re
 import shlex
 import struct
+import subprocess
 import sys
 import tarfile
 import time
 
-TARGETS = {"haiku/x86_64": "x86_64", "airos/arm64": "arm64"}
+TARGETS_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "targets.sh")
 
 # HaikuDepot's categories, in its codes, so that a package is filed the same
 # in Bento and in HaikuDepot.
@@ -133,17 +134,24 @@ def add(tar, path, data, when):
     tar.addfile(entry, io.BytesIO(data))
 
 
-def version(package, name, arch):
-    match = re.fullmatch(rf"{re.escape(name)}-([^-]+)-(\d+)-{arch}\.hpkg", package)
+def targets():
+    """Each repository, with the architecture of its packages."""
+    lines = subprocess.run(["bash", TARGETS_SCRIPT], check=True, capture_output=True, text=True).stdout
+    return {repository: arch for _, repository, arch, _ in (line.split("\t") for line in lines.splitlines())}
+
+
+def version(package, name, target):
+    match = re.fullmatch(rf"{re.escape(name)}-([^-]+)-(\d+)-{re.escape(target)}\.hpkg", package)
     if not match:
-        fail(f"{package}: not a package of {name} for {arch}")
+        fail(f"{package}: not a package of {name} for {target}")
     parts = (match.group(1).split(".") + ["", ""])[:3]
     return parts, int(match.group(2))
 
 
 def lay_out(registry, store, repo_info):
     now = int(time.time() * 1000)
-    items = {target: [] for target in TARGETS}
+    architectures = targets()
+    items = {repository: [] for repository in architectures}
     icons = []
     shots_out = os.path.join(store, "__pkgscreenshot")
     os.makedirs(shots_out, exist_ok=True)
@@ -156,7 +164,7 @@ def lay_out(registry, store, repo_info):
             print(f"depot: {name}: not released yet")
             continue
         with open(os.path.join(folder, "release")) as file:
-            lines = [words for words in map(str.split, file) if words and words[0] in TARGETS]
+            lines = [words for words in map(str.split, file) if words and words[0] in architectures]
         if icon:
             icons.append((f"hicn/{name}/icon.hvif", icon))
         screenshots = []
@@ -168,12 +176,13 @@ def lay_out(registry, store, repo_info):
             screenshots.append({"code": code, "length": len(data),
                                 "width": width, "height": height,
                                 "ordering": n})
-        for target, url, _ in lines:
-            arch = TARGETS[target]
+        for repository, url, _ in lines:
+            arch, target = architectures[repository], repository.replace("/", "-")
             package = url.rsplit("/", 1)[1]
-            (major, minor, micro), revision = version(package, name, arch)
-            path = os.path.join(store, target, "packages", package)
-            items[target].append({
+            (major, minor, micro), revision = version(package, name, target)
+            package = f"{package.removesuffix(f'-{target}.hpkg')}-{arch}.hpkg"
+            path = os.path.join(store, repository, "packages", package)
+            items[repository].append({
                 "name": name,
                 "createTimestamp": now,
                 "modifyTimestamp": now,
@@ -204,22 +213,23 @@ def lay_out(registry, store, repo_info):
     with open(repo_info) as file:
         template = file.read()
     sources = []
-    for target, arch in TARGETS.items():
+    for repository, arch in architectures.items():
+        code = "sente_" + repository.replace("/", "_")
         identifier = re.search(r"^identifier (.+)$", template, re.M).group(1)
-        identifier = identifier.replace("@TARGET@", target)
+        identifier = identifier.replace("@TARGET@", repository)
         sources.append({
-            "code": f"sente_{arch}",
+            "code": code,
             "identifier": identifier,
-            "repoInfoUrl": f"https://pkg.getsente.io/{target}/repo.info",
+            "repoInfoUrl": f"https://pkg.getsente.io/{repository}/repo.info",
             "architectureCode": arch,
             "extraIdentifiers": [],
             "repositorySourceMirrors": [{
-                "baseUrl": f"https://pkg.getsente.io/{target}",
+                "baseUrl": f"https://pkg.getsente.io/{repository}",
                 "isPrimary": True,
             }],
         })
-        write_json(os.path.join(store, "__pkg", f"all-sente_{arch}-en.json.gz"),
-                   {"info": info(now), "items": items[target]})
+        write_json(os.path.join(store, "__pkg", f"all-{code}-en.json.gz"),
+                   {"info": info(now), "items": items[repository]})
     write_json(os.path.join(store, "__repository", "all-en.json.gz"), {
         "info": info(now),
         "items": [{
