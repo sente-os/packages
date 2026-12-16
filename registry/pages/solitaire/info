@@ -1,0 +1,10 @@
+package	solitaire
+program	games/solitaire/Solitaire
+signature	application/x-vnd.sente-solitaire
+title	Solitaire
+developer	Sente
+publisher	Sente
+genre	Cards
+released	
+description	Klondike, the solitaire everyone knows: build each suit from its ace to its king. Turn one card at a time or three, undo as far back as you like, and play any deal again by its number. Choose the cards and the table in Game, Looks.
+pictures	cover.jpg
