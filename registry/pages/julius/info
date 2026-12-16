@@ -1,0 +1,15 @@
+package	julius
+program	games/julius/Julius
+signature	application/x-vnd.bvschaik-julius
+data	Caesar III
+data-check	c3.eng
+window	--windowed
+full-screen	--fullscreen
+title	Caesar III
+developer	Impressions Games
+publisher	Sierra Studios
+genre	Construction and Management Simulation; Strategy
+released	1998-09-30
+description	Govern a Roman province: lay out its houses, farms and markets, bring its people water, gods and entertainment, and answer to the emperor for all of it.\n\nPlayed by Julius, a free engine made anew. It needs the original game's files, from your own copy.
+wikipedia	https://en.wikipedia.org/wiki/Caesar_III
+pictures	
