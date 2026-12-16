@@ -66,6 +66,15 @@ cxx_addon() { # <its place> <argument of g++>...
 		> "$WORK/$(basename "$1").log" 2>&1
 }
 
+# A library of a port's, by its CMake, for what is linked with it.
+cmake_library() { # <option of cmake>...
+	cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX \
+		-DCMAKE_INSTALL_LIBDIR=develop/lib -DCMAKE_INSTALL_INCLUDEDIR=develop/headers \
+		-DCMAKE_INSTALL_DATAROOTDIR=data "$@" > "$WORK/configure.log" 2>&1
+	cmake --build build -j "$JOBS" > "$WORK/build.log" 2>&1
+	DESTDIR=$STAGE cmake --install build > "$WORK/install.log" 2>&1
+}
+
 # A port's licence Haiku does not have, of its source, as LICENSE names it.
 add_license() { # <file>
 	mkdir -p "$STAGE$PREFIX/data/licenses"
