@@ -1,0 +1,3 @@
+# FCEUmm, the NES emulator, as a libretro core
+airos/arm64 https://github.com/sente-os/games/releases/download/fceumm_libretro-20261122-1/fceumm_libretro-20261122-1-airos-arm64.hpkg 619cbac64232b686b675ffe22b6bdf6aa83ab80b79a459245c3ebab5baac5f50
+haiku/x86_64 https://github.com/sente-os/games/releases/download/fceumm_libretro-20261122-1/fceumm_libretro-20261122-1-haiku-x86_64.hpkg 631e4493f50cf7a1c05ed581ed7ce7d58910db4a9c505be3e1d74e6ce8db939d
