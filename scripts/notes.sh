@@ -29,16 +29,10 @@ else
 	eval "$(sed '/lib\.sh"$/,$d' "package/ports/$port/build.sh")"
 	printf '%s\n\n%s\n\n%s\n' "$SUMMARY" "$DESCRIPTION" "$HOMEPAGE"
 fi
+printf "\nInstall it in Terminal: add Sente's packages once"
+bash "$(dirname "$0")/targets.sh" | awk -F '\t' '{
+	printf "%s on %s\n\n    pkgman add-repo https://pkg.getsente.io/%s\n\n", (NR == 1 ? "," : "or"), $4, $2 }'
 cat <<N
-
-Install it in Terminal: add Sente's packages once, on Haiku (64-bit Intel or AMD)
-
-    pkgman add-repo https://pkg.getsente.io/haiku/x86_64
-
-or on air/OS (64-bit ARM)
-
-    pkgman add-repo https://pkg.getsente.io/airos/arm64
-
 then
 
     pkgman install ${port:-$app}

@@ -14,7 +14,7 @@ mkdir -p $R/src "$HOME" /out/packages
 cp -R /repo/packages $R/packages
 ports=/repo/src/$app/package/ports
 
-export TARGET TRIPLE ARCH JOBS WORKSPACE=$L BUILD_FOLDER=_build-$TARGET
+export TARGET TRIPLE ARCH REPOSITORY JOBS WORKSPACE=$L BUILD_FOLDER=_build-$TARGET
 
 recipe() { # <name>: its package, by packages/<name>/build.sh
 	stamp "$1"

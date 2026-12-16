@@ -45,7 +45,7 @@ if [ -n "${OPENGL:-}" ]; then
   cp "$S/opengl/include/HGL/OpenGLKit.h" "$develop/headers/os/"
   cp "$S/opengl/include/HGL/opengl/GLView.h" "$develop/headers/os/opengl/"
   for lib in libGL.so.1 libEGL.so.1 libGLESv2.so.2 libOpenGL.so.0 libGLdispatch.so.0; do
-    cp -L "$S/boot/system/data/airos/non-packaged/lib/$lib" "$develop/lib/"
+    cp -L "$S/boot/system/$OPENGL_LIBRARIES/$lib" "$develop/lib/"
     ln -s "$lib" "$develop/lib/${lib%.so.*}.so"
   done
 fi

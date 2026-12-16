@@ -1,6 +1,6 @@
 # air/OS on arm64 boards. It has no stable release: one of its development
 # images, moved on when an app or the system asks for it.
-REPOSITORY=airos/arm64 ARCH=arm64 TRIPLE=aarch64-unknown-haiku
+SYSTEM="air/OS (64-bit ARM)" ARCH=arm64 TRIPLE=aarch64-unknown-haiku
 IMAGE="https://github.com/airos-works/haiku/releases/download/image-arm64-20261215020100-04337216f5/airos-arm64.iso.xz 3ef99b4e3d1bb3da1580417ae168989e223eaac0adb0d07c5d9d98ae65fa00b5"
 # Of the image's packages, those a program is built against.
 PACKAGES="haiku haiku_devel gcc_syslibs airos_payload zlib"
@@ -10,4 +10,5 @@ https://airos.works/repo/arm64/packages/zlib_devel-1.2.13_bootstrap-1-arm64.hpkg
 "
 # Its OpenGL is of no package: the image has the libraries, and these are the
 # headers, of the libglvnd it builds them from.
+OPENGL_LIBRARIES=data/airos/non-packaged/lib
 OPENGL="https://github.com/airos-works/libglvnd/archive/1f94edd524688c29daf17dafea5eb6699f680812.tar.gz 1dd51acfaa6f37aee2dc569e7ab1b320f45c5e972b513ede4af4a0d68c647de4"
