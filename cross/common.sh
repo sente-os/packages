@@ -1,6 +1,7 @@
 # What every step here needs, sourced by each, in the container run.sh starts:
 # /repo is this repository, /work what the steps make and /out the target's.
 set -euo pipefail
+shopt -s inherit_errexit  # and a failure in a $( ) ends the step, as fetch's must
 . "/repo/cross/targets/$TARGET"
 JOBS=$(nproc)
 # air/OS's source, which Haiku's tools and the C cross-compiler are built
@@ -27,7 +28,11 @@ t0=$(date +%s); stamp() { echo "== $(date +%T) +$(($(date +%s) - t0))s $*"; }
 
 fetch() { # <url> <sha256>: prints its file, fetched once, checked each time
 	local file=$A/${2:0:12}-${1##*/}
-	[ -f "$file" ] || { curl -fsSL --retry 5 --retry-all-errors -o "$file.part" "$1" && mv "$file.part" "$file"; }
+	if [ ! -f "$file" ]; then
+		curl -fsSL --retry 5 --retry-all-errors -o "$file.part" "$1"
+		echo "$2  $file.part" | sha256sum -c --quiet - >&2
+		mv "$file.part" "$file"
+	fi
 	echo "$2  $file" | sha256sum -c --quiet - >&2
 	echo "$file"
 }
