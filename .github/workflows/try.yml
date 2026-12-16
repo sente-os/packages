@@ -1,4 +1,4 @@
-# Builds an app's main with this branch's workflows and disks, as its own pull
+# Builds an app with this branch's workflows and toolchain, as its own pull
 # request or release would, and releases nothing.
 name: Try an app's build
 run-name: Try ${{ inputs.app }}'s build
@@ -9,10 +9,9 @@ on:
       app:
         description: The app
         required: true
-      airos:
-        description: In air/OS too
-        type: boolean
-        default: false
+      ref:
+        description: Its branch, if not main
+        default: ""
 
 permissions:
   contents: read
@@ -22,4 +21,4 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       app: ${{ inputs.app }}
-      airos: ${{ inputs.airos }}
+      ref: ${{ inputs.ref }}

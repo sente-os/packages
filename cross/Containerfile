@@ -1,0 +1,6 @@
+# What the steps run in: Debian, with what builds gcc, Haiku's tools and OCaml.
+FROM docker.io/library/debian:bookworm
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+	git nasm bc autoconf automake texinfo flex bison gawk build-essential unzip \
+	wget zip zlib1g-dev libzstd-dev libtool python3 make cmake curl ca-certificates \
+	xz-utils patchelf > /dev/null && rm -rf /var/lib/apt/lists/*
