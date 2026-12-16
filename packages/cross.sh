@@ -18,7 +18,12 @@ cxx() { "$TRIPLE-g++" --sysroot=/sysroot "$@" -lgcc_s; }
 # It asks for a MIME database, and needs nothing of it for a program.
 mimeset() { mkdir -p "$WORK/mime_db" && command mimeset --mimedb "$WORK/mime_db" "$@"; }
 
-# A port's own build, by its makefile or CMake, with the cross-compilers.
+# A port's own build, by its configure, makefile or CMake, with the
+# cross-compilers.
+configure() { # <option>...
+	./configure --host="$TRIPLE" CC="$TRIPLE-gcc --sysroot=/sysroot" \
+		CXX="$TRIPLE-g++ --sysroot=/sysroot" "$@"
+}
 make() {
 	command make "$@" CC="$TRIPLE-gcc --sysroot=/sysroot" \
 		CXX="$TRIPLE-g++ --sysroot=/sysroot -lgcc_s" AR="$TRIPLE-ar"
@@ -31,3 +36,7 @@ cmake() {
 		-DCMAKE_CXX_STANDARD_LIBRARIES=-lgcc_s -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER \
 		-DCMAKE_PREFIX_PATH=/boot/system/develop "$@"
 }
+strip() { "$TRIPLE-strip" "$@"; }
+
+# For a tool that a port builds and runs as it is built.
+linux_cmake() { command cmake "$@"; }
