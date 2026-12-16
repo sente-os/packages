@@ -55,7 +55,9 @@ A native game of Games' has a page, what Games shows of it before it is
 installed: `page/` in an app's repository, or in a port's folder, with `info`,
 a `key<tab>value` line each, and the pictures it names. Its release puts the
 page in `registry/pages/<game>/`, and each system's repository that has the
-game serves it, in `games/`.
+game serves it, in `games/`. A port's has its words in
+`registry/<port>/app.json` as well, so Bento and HaikuDepot show it by its
+title, among the games.
 
 A release refuses a version released already, or one with no entry, before
 it builds anything; its notes are the entry, each item on one line, with how
