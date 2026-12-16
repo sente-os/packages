@@ -1,3 +1,3 @@
 # A map of the world, for Haiku and air/OS
-haiku/x86_64 https://github.com/sente-os/maps/releases/download/0.1.0/maps-0.1.0-1-haiku-x86_64.hpkg 7ee0afd939b75205c4ad81dd6e643f3f1cd2856c6764cda593d9c880c5560b84
-airos/arm64 https://github.com/sente-os/maps/releases/download/0.1.0/maps-0.1.0-1-airos-arm64.hpkg fb836405406345cd2c19b9a707f7fef9c16f8836be06ab7d3abc3dfed774148e
+airos/arm64 https://github.com/sente-os/maps/releases/download/0.2.0/maps-0.2.0-1-airos-arm64.hpkg 0e0884f98008393eb87f201bb68fe541671da2b162c8cbc2ec5825ee40ca6ea6
+haiku/x86_64 https://github.com/sente-os/maps/releases/download/0.2.0/maps-0.2.0-1-haiku-x86_64.hpkg c8d1e7af6b04d17ec97df9e799417da107a2dc3ad0bf2be0aacdefba322d403d
