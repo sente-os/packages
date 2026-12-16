@@ -1,0 +1,3 @@
+# A language model on your own computer, offline, for Haiku and air/OS
+airos/arm64 https://github.com/sente-os/boffin/releases/download/0.1.0/boffin-0.1.0-1-airos-arm64.hpkg 277935ad50550c03f8135684f0cb251a17e918bb29f17a050dbde077882b308e
+haiku/x86_64 https://github.com/sente-os/boffin/releases/download/0.1.0/boffin-0.1.0-1-haiku-x86_64.hpkg ef63ecd6c91522f0d31b11c20e995d69cfdc7939ea3c0cd37bc98ebe0b80d23f
