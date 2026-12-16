@@ -1,3 +1,3 @@
 # A small calendar in Deskbar's tray, for Haiku and air/OS
-haiku/x86_64 https://github.com/sente-os/cally/releases/download/0.1-26/cally-0.1-26-haiku-x86_64.hpkg 531ed718e31f142b4c3b628f4a39f880a8b44b421075cb8f0350b48990b12093
-airos/arm64 https://github.com/sente-os/cally/releases/download/0.1-26/cally-0.1-26-airos-arm64.hpkg a94f7fcab57ae22c296221b509db257323ba89e1b1f2a5d6f86bba35d286fe93
+airos/arm64 https://github.com/sente-os/cally/releases/download/0.2.0/cally-0.2.0-1-airos-arm64.hpkg bd906910f69686d34d18c158e3a244c3192bdd3cacc93d43078c0771bba483f8
+haiku/x86_64 https://github.com/sente-os/cally/releases/download/0.2.0/cally-0.2.0-1-haiku-x86_64.hpkg 605c1068f21822e4770848d5dba51b7b2024afcea7eb2cc13098102bfc618c34
