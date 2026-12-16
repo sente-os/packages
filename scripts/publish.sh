@@ -42,8 +42,14 @@ while read -r path; do
 	mkdir -p "$shown"
 	of "$path" > "$shown/${path##*/}"
 done <<< "$has"
-if [ -z "$port" ]; then # what the store shows of it, but its screenshots, which are kept here
-	of package/build.sh | python3 store/depot.py words "$app" > "$listing/app.json"
+# What the store shows of an app or a native game, but its screenshots, which are kept here.
+if [ -z "$port" ] || [ -f "$shown/info" ]; then
+	about=() listing=registry/${port:-$app}
+	if [ -f "$shown/info" ]; then about=("$shown/info"); fi
+	mkdir -p "$listing"
+	of "package/${port:+ports/$port/}build.sh" | python3 store/depot.py words "${port:-$app}" "${about[@]}" > "$listing/app.json"
+fi
+if [ -z "$port" ]; then
 	if grep -qx package/pictures/icon.hvif <<< "$has"; then of package/pictures/icon.hvif > "$listing/icon.hvif"; fi
 fi
 git add registry

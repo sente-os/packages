@@ -2,10 +2,11 @@
 """What the store shows of each app: registry/APP/ has its words, app.json, its
 icon, icon.hvif, and its screenshots, screenshot-1.png, screenshot-2.png, ...
 
-    depot.py words APP < RECIPE
+    depot.py words APP [PAGE] < RECIPE
 
 writes APP's app.json, from its recipe, package/build.sh: its SUMMARY,
-DESCRIPTION and CATEGORIES.
+DESCRIPTION and CATEGORIES; and, of a native game, its title from PAGE, the
+info Games shows of it.
 
     depot.py lay-out REGISTRY STORE REPO_INFO
 
@@ -96,7 +97,7 @@ def size(path, data):
     return struct.unpack(">II", data[16:24])
 
 
-def words(name):
+def words(name, page=None):
     fields = recipe(sys.stdin.read())
     if fields.get("NAME") != name:
         fail(f"{name}: its recipe names {fields.get('NAME')}")
@@ -104,7 +105,15 @@ def words(name):
     known = [code for code, _ in CATEGORIES]
     if not categories or not set(categories) <= set(known):
         fail(f"{name}: its recipe's CATEGORIES are '{' '.join(categories)}', not of {' '.join(known)}")
+    title = {}
+    if page:
+        with open(page) as file:
+            about = dict(line.rstrip("\n").split("\t", 1) for line in file if "\t" in line)
+        if not about.get("title"):
+            fail(f"{name}: {page} has no title")
+        title = {"title": about["title"]}
     print(json.dumps({
+        **title,
         "summary": fields["SUMMARY"],
         "description": fields["DESCRIPTION"],
         "categories": categories,
@@ -158,12 +167,15 @@ def lay_out(registry, store, repo_info):
     for name in sorted(os.listdir(registry)):
         folder = os.path.join(registry, name)
         if name in ("ports", "pages"):
-            continue  # an app installs them and shows them, and no store does
+            continue  # a port is shown by a folder of its own, as an app is, if it is a game
         app, icon, shots = listing(folder)
-        if not os.path.exists(os.path.join(folder, "release")):
+        release = os.path.join(folder, "release")
+        if not os.path.exists(release):
+            release = os.path.join(registry, "ports", name)
+        if not os.path.exists(release):
             print(f"depot: {name}: not released yet")
             continue
-        with open(os.path.join(folder, "release")) as file:
+        with open(release) as file:
             lines = [words for words in map(str.split, file) if words and words[0] in architectures]
         if icon:
             icons.append((f"hicn/{name}/icon.hvif", icon))
@@ -201,7 +213,7 @@ def lay_out(registry, store, repo_info):
                     "micro": micro,
                     "revision": revision,
                     "architectureCode": arch,
-                    "title": name.capitalize(),
+                    "title": app.get("title", name.capitalize()),
                     "summary": app["summary"],
                     "description": app["description"],
                     "payloadLength": os.path.getsize(path),
@@ -235,7 +247,7 @@ def lay_out(registry, store, repo_info):
         "items": [{
             "code": "sente",
             "name": "Sente",
-            "description": "Sente's apps",
+            "description": "Sente's apps and games",
             "informationUrl": "https://getsente.io",
             "repositorySources": sources,
         }],
@@ -260,7 +272,7 @@ def lay_out(registry, store, repo_info):
 
 
 if __name__ == "__main__":
-    commands = {("words", 1): words, ("lay-out", 3): lay_out}
+    commands = {("words", 1): words, ("words", 2): words, ("lay-out", 3): lay_out}
     command = commands.get((sys.argv[1] if len(sys.argv) > 1 else "", len(sys.argv) - 2))
     if not command:
         fail(__doc__)
