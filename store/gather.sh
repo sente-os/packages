@@ -31,7 +31,7 @@ for file in registry/*/release registry/ports/*; do
 			*) echo "$file: $url is not of $name's releases, for $target" >&2; exit 1 ;; esac
 		# pkgman knows a package by its architecture, and its release by its target.
 		package=${url##*/} package=${package%-"${target/\//-}".hpkg}-${target##*/}.hpkg
-		curl -fsSL -o "out/store/$target/packages/$package" "$url"
+		curl -fsSL --retry 5 --retry-all-errors -o "out/store/$target/packages/$package" "$url"
 		echo "$sum  out/store/$target/packages/$package" | sha256sum -c --quiet
 		echo "$target: $package"
 	done < "$file"
