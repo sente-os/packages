@@ -35,7 +35,7 @@ stamp libraries
 rm -rf $L/vendor $L/try && mkdir -p $L/vendor
 for name in $(cut -d' ' -f1 /repo/cross/sources); do
   case $name in
-  ocaml | dune | pdfhummus) ;;
+  ocaml | dune | pdfhummus | gmp) ;;
   *) unpack "$name" "$L/vendor/$name" ;;
   esac
 done
@@ -45,17 +45,28 @@ mkdir $L/vendor/dune-configurator
 cp -R "$B/otherlibs/configurator/src" $L/vendor/dune-configurator/
 printf '(lang dune 3.25)\n(package (name dune-configurator))\n' > $L/vendor/dune-configurator/dune-project
 rm -rf "$B"
-# eio's patches are two packages', of one source.
+# A patch is a package's, and eio's and mirage-crypto's sources hold several.
 for patch in /repo/opam/packages/*/*/files/haiku.patch; do
-  name=$(echo "$patch" | cut -d/ -f5); name=${name%%_posix}
+  name=$(echo "$patch" | cut -d/ -f5); name=${name%%_posix} name=${name%%-rng}
   [ ! -d "$L/vendor/$name" ] || patch -s -p1 -d "$L/vendor/$name" < "$patch"
 done
-# psq names seq, which has been in the standard library since OCaml 4.07.
+# psq names seq and fpath result, both long in the standard library.
 sed -i '/(libraries seq)/d' $L/vendor/psq/src/dune
+sed -i 's/(libraries astring result)/(libraries astring)/' $L/vendor/fpath/src/dune
 # zipc has no Dune port; its own build is this.
 printf '(lang dune 3.19)\n(package (name zipc))\n' > $L/vendor/zipc/dune-project
 rm -f $L/vendor/zipc/opam
 echo '(library (public_name zipc) (wrapped false))' > $L/vendor/zipc/src/dune
+# zarith's build tries the machine it runs on for GMP, which is ours: gmp.sh.
+cat > $L/vendor/zarith/dune <<DUNE
+(library
+ (public_name zarith)
+ (wrapped false)
+ (modules z q big_int_Z zarith_version)
+ (foreign_stubs (language c) (names caml_z) (flags :standard -DHAS_GMP))
+ (c_library_flags -lgmp))
+(rule (write-file zarith_version.ml "let version = \"%{version:zarith}\""))
+DUNE
 echo '(vendored_dirs vendor)' > $L/dune
 echo '(lang dune 3.19)' | tee $L/dune-project > $L/dune-workspace
 echo '(context (default (targets native haiku)))' >> $L/dune-workspace

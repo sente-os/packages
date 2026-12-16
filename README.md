@@ -54,6 +54,7 @@ GitHub or on a Mac:
 | `haiku-tools` | Haiku's `rc`, `xres`, `mimeset`, `package` and their like, for Linux |
 | `sysroot` | the headers and libraries of the system, out of its release image |
 | `pdfhummus` | a library Markdown links into itself |
+| `gmp` | a library HTTPS needs, linked into each app that uses it |
 | `ocaml` | OCaml's cross-compiler, with our patch |
 | `libraries` | the OCaml libraries the apps share, guitype among them |
 

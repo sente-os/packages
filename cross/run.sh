@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 target=$1
 shift
-[ $# -gt 0 ] || set -- gcc haiku-tools sysroot pdfhummus ocaml libraries
+[ $# -gt 0 ] || set -- gcc haiku-tools sysroot pdfhummus gmp ocaml libraries
 engine=$(command -v docker || command -v podman)
 mkdir -p out/cross/work "out/cross/$target"
 work=${CROSS_WORK:-$PWD/out/cross/work}  # a volume's name, on a Mac

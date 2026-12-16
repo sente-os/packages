@@ -45,7 +45,9 @@ use_sysroot() {
 	local lib
 	mkdir /sysroot && tar -xf /out/sysroot.tar -C /sysroot
 	ln -s /sysroot/boot/system /boot/system
-	[ ! -f /out/pdfhummus.tar ] || tar -xf /out/pdfhummus.tar -C /sysroot
+	for lib in pdfhummus gmp; do
+		[ ! -f /out/$lib.tar ] || tar -xf /out/$lib.tar -C /sysroot
+	done
 	for lib in libstdc++.so libstdc++.so.6 libgcc_s.so libgcc_s.so.1; do
 		ln -sf ../../lib/$lib /sysroot/boot/system/develop/lib/$lib
 	done
