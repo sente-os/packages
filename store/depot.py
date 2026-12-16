@@ -157,8 +157,8 @@ def lay_out(registry, store, repo_info):
     os.makedirs(shots_out, exist_ok=True)
     for name in sorted(os.listdir(registry)):
         folder = os.path.join(registry, name)
-        if name == "ports":
-            continue  # an app installs them, and no store shows them
+        if name in ("ports", "pages"):
+            continue  # an app installs them and shows them, and no store does
         app, icon, shots = listing(folder)
         if not os.path.exists(os.path.join(folder, "release")):
             print(f"depot: {name}: not released yet")

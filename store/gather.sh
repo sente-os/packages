@@ -36,6 +36,18 @@ for file in registry/*/release registry/ports/*; do
 		echo "$target: $package"
 	done < "$file"
 done
+# The native games of each, which Games lists by an index, as a folder served
+# over HTTP cannot be: each game's details and pictures.
+for target in $targets; do
+	for page in registry/pages/*/; do
+		name=$(basename "$page")
+		found=("out/store/$target/packages/$name"-[0-9]*.hpkg)
+		[ ${#found[@]} -gt 0 ] || continue
+		mkdir -p "out/store/$target/games"
+		cp -R "registry/pages/$name" "out/store/$target/games/$name"
+		echo "$name" >> "out/store/$target/games/index"
+	done
+done
 python3 store/depot.py lay-out registry out/store store/repo.info
 page=$(cat store/index.html)
 page=${page/@APPS@/"${apps%$'\n'}"}
