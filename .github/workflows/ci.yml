@@ -19,7 +19,7 @@ jobs:
     outputs:
       packages: ${{ steps.gather.outputs.packages }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,12 +28,16 @@ jobs:
         run: |
           bash store/gather.sh
           echo "packages=$(find out/store -name '*.hpkg' | wc -l | grep -vx 0)" >> "$GITHUB_OUTPUT"
+      # Haiku's tools, which index both, and the container, as kept.
+      - run: bash cross/toolchain.sh get haiku-x86_64
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: index
         run: |
           for target in haiku-x86_64:haiku/x86_64 airos-arm64:airos/arm64; do
             repository=out/store/${target#*:} target=${target%%:*}
             ls $repository/packages/*.hpkg > /dev/null 2>&1 || continue
-            bash cross/run.sh $target haiku-tools index
+            bash cross/run.sh $target index
             cp out/cross/$target/repo $repository/repo
             sha256sum $repository/repo | cut -d' ' -f1 > $repository/repo.sha256
           done

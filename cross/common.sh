@@ -16,6 +16,13 @@ export PATH=$O/linux/bin:$G/bin:/work/haiku/bin:$PATH
 export OCAMLFIND_CONF=$O/findlib-$ARCH.conf
 mkdir -p $A $HAIKU_TOOLS/attributes
 
+# What another container made is not kept: it was built with other tools.
+container=$(sha256sum < /repo/cross/Containerfile)
+if [ "$(cat /work/container 2> /dev/null)" != "$container" ]; then
+	rm -rf /work/gcc /work/haiku $O $L
+	echo "$container" > /work/container
+fi
+
 t0=$(date +%s); stamp() { echo "== $(date +%T) +$(($(date +%s) - t0))s $*"; }
 
 fetch() { # <url> <sha256>: prints its file, fetched once, checked each time

@@ -1,6 +1,13 @@
-# What the steps run in: Debian, with what builds gcc, Haiku's tools and OCaml.
-FROM docker.io/library/debian:bookworm
-RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+# What the steps run in: Ubuntu 24.04, as GitHub's own machines, with what
+# builds gcc, Haiku's tools and OCaml. The image is pinned, and so are its
+# packages, to those of one day: snapshot.ubuntu.com has every day's, over
+# HTTPS alone, which the image has no certificates for.
+FROM docker.io/library/ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq ca-certificates > /dev/null \
+	&& sed -i -E 's|^URIs: .*|URIs: https://snapshot.ubuntu.com/ubuntu/20261216T000000Z|' \
+		/etc/apt/sources.list.d/ubuntu.sources \
+	&& apt-get update -qq && apt-get install -y -qq \
 	git nasm bc autoconf automake texinfo flex bison gawk build-essential unzip \
-	wget zip zlib1g-dev libzstd-dev libtool python3 make cmake curl ca-certificates \
+	wget zip zlib1g-dev libzstd-dev libtool python3 make cmake curl \
 	xz-utils patchelf > /dev/null && rm -rf /var/lib/apt/lists/*

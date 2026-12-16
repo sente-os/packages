@@ -45,8 +45,8 @@ put)
 	. cross/image.sh
 	docker save -o out/cross/image.tar "$image"
 	# package checks a licence's name against those of Haiku's source.
-	sudo tar --zstd -cf "out/$asset" -C out/cross "work/gcc/$ARCH" work/haiku \
-		work/source/haiku/data/system/data/licenses work/ocaml work/libraries \
+	sudo tar --zstd -cf "out/$asset" -C out/cross work/container \
+		"work/gcc/$ARCH" work/haiku work/source/haiku/data/system/data/licenses work/ocaml work/libraries \
 		"$target" image.tar
 	gh release upload $release -R $repository "out/$asset"
 	# The one before stays, for builds that began with it.
