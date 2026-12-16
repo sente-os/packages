@@ -1,0 +1,7 @@
+{
+  "summary": "Cally, a small calendar in Deskbar's tray",
+  "description": "Today's day of the month in Deskbar's tray; a click shows the month and the events that come. Events are files in ~/calendar, and alert with the system's notifications.",
+  "categories": [
+    "productivity"
+  ]
+}

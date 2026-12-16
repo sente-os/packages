@@ -6,7 +6,8 @@
 # PORT, the release of TAG is that port's, which the app installs.
 set -euo pipefail
 app=$1 version=${2:-} port=${3:-}
-file=registry/${port:+ports/}${port:-$app}
+listing=registry/$app
+if [ -n "$port" ]; then file=registry/ports/$port; else file=$listing/release; fi
 repository=sente-os/packages
 release=$(gh api "repos/sente-os/$app/releases/${version:+tags/}${version:-latest}")
 version=$(jq -r .tag_name <<< "$release")
@@ -29,6 +30,12 @@ git switch -q -c "$branch"
 mkdir -p "$(dirname "$file")"
 if [ -z "$port" ]; then about=$(gh api "repos/sente-os/$app" --jq .description); else about=$(jq -r .body <<< "$release" | head -1 | tr -d '\r'); fi
 { echo "# $about"; lines haiku/x86_64; lines airos/arm64; } > "$file"
+if [ -z "$port" ]; then # what the store shows of it, but its screenshots, which are kept here
+	of() { gh api -H "Accept: application/vnd.github.raw" "repos/sente-os/$app/contents/package/$1?ref=$version"; }
+	of build.sh | python3 store/depot.py words "$app" > "$listing/app.json"
+	has=$(gh api "repos/sente-os/$app/git/trees/$version?recursive=1" --jq '.tree[].path')
+	if grep -qx package/pictures/icon.hvif <<< "$has"; then of pictures/icon.hvif > "$listing/icon.hvif"; fi
+fi
 git add registry
 if git diff --cached --quiet; then
 	echo "$app $version is published already"
