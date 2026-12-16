@@ -34,15 +34,23 @@ needed() { # <recipe's folder>: builds the ports it needs, and lays them in the 
 }
 
 port() { # <name>
-	local url sum folder archive
+	local url sum folder archive unpacked top
 	needed "$ports/$1"
 	cp -R "$ports/$1" "$R/packages/$1"
 	# Each archive's address, its SHA-256 and, but for the first, the folder
 	# of the port's source it is unpacked in.
 	while read -r url sum folder; do
 		archive=$(fetch "$url" "$sum")
+		unpacked=$(mktemp -d)
+		case $archive in
+		*.zip) unzip -q "$archive" -d "$unpacked" ;;
+		*) tar -xf "$archive" -C "$unpacked" ;;
+		esac
+		# Most hold one folder, whose contents are the source; some, the source.
+		top=("$unpacked"/*)
+		[ ${#top[@]} = 1 ] && [ -d "${top[0]}" ] || top=("$unpacked")
 		mkdir -p "$R/src/$1/$folder"
-		tar -xf "$archive" -C "$R/src/$1/$folder" --strip-components 1
+		cp -R "${top[0]}/." "$R/src/$1/$folder/"
 	done < "$ports/$1/source"
 	recipe "$1"
 }

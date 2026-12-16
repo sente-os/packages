@@ -78,5 +78,5 @@ makes another, and a build that finds none kept makes its own.
 its `package/build.sh`. A recipe says what is in the package, with
 `packages/lib.sh`'s functions: `ocaml_program`, `cxx_program`, `cxx_addon`,
 `deskbar_menu`, `create_package`. `cross/run.sh TARGET APP/PORT` builds a port
-alone; in a recipe, `make`, `cmake` and
-`cmake_library` build with the cross-compilers.
+alone; in a recipe, `configure`, `make`, `cmake`, `cmake_library` and `strip`
+are the cross-compilers', and `linux_cmake` builds a tool to run there and then.
