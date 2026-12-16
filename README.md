@@ -30,6 +30,13 @@ A sentence saying what the release is.
 - ...
 ```
 
+An app's ports are others' programs and libraries it installs or is linked
+with, each a recipe in its `package/ports/<port>/`: `build.sh`; `source`, its
+release's address and SHA-256; `needs`, the ports beside it that it is built
+with. One an app installs, as Games does its emulators, is released alone, by
+the same `release` with a `port`, tagged `<port>-<version>-<revision>`, so a
+release of the app builds none of them. `registry/ports/` names those.
+
 A release refuses a version released already, or one with no entry, before
 it builds anything; its notes are the entry, each item on one line, with how
 to install the app (`scripts/notes.sh`).
@@ -70,4 +77,6 @@ makes another, and a build that finds none kept makes its own.
 `cross/run.sh TARGET APP` then builds the app in `src/APP`, by its recipe,
 its `package/build.sh`. A recipe says what is in the package, with
 `packages/lib.sh`'s functions: `ocaml_program`, `cxx_program`, `cxx_addon`,
-`deskbar_menu`, `create_package`.
+`deskbar_menu`, `create_package`. `cross/run.sh TARGET APP/PORT` builds a port
+alone; in a recipe, `make`, `cmake` and
+`cmake_library` build with the cross-compilers.

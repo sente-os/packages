@@ -1,4 +1,5 @@
-# Builds an app's package for each system, on Linux (cross/), and keeps them.
+# Builds an app's package, or a port's of its package/ports, for each system, on
+# Linux (cross/), and keeps them.
 name: Build an app
 
 on:
@@ -7,6 +8,9 @@ on:
       app:
         type: string
         required: true
+      port: # of its package/ports, to build in its place
+        type: string
+        default: ""
       ref: # its branch or commit; by default the caller's own, or its main
         type: string
         default: ""
@@ -24,6 +28,7 @@ jobs:
     timeout-minutes: 60
     env:
       APP: ${{ inputs.app }}
+      PORT: ${{ inputs.port }}
       TARGET: ${{ matrix.target }}
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -39,7 +44,7 @@ jobs:
           path: src/${{ inputs.app }}
           persist-credentials: false
       - run: bash cross/toolchain.sh get "$TARGET"
-      - run: bash cross/run.sh "$TARGET" "$APP"
+      - run: bash cross/run.sh "$TARGET" "$APP${PORT:+/$PORT}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}

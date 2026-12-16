@@ -3,8 +3,11 @@
 REPOSITORY=airos/arm64 ARCH=arm64 TRIPLE=aarch64-unknown-haiku
 IMAGE="https://github.com/airos-works/haiku/releases/download/image-arm64-20261215020100-04337216f5/airos-arm64.iso.xz 3ef99b4e3d1bb3da1580417ae168989e223eaac0adb0d07c5d9d98ae65fa00b5"
 # Of the image's packages, those a program is built against.
-PACKAGES="haiku haiku_devel gcc_syslibs zlib"
+PACKAGES="haiku haiku_devel gcc_syslibs airos_payload zlib"
 # What else it is built against, which the image lacks.
 EXTRAS="
 https://airos.works/repo/arm64/packages/zlib_devel-1.2.13_bootstrap-1-arm64.hpkg 91ad453a53e07b4cad45aa545ec197eaa06e9a6a79f72c41f1b0797f6b3932bc
 "
+# Its OpenGL is of no package: the image has the libraries, and these are the
+# headers, of the libglvnd it builds them from.
+OPENGL="https://github.com/airos-works/libglvnd/archive/1f94edd524688c29daf17dafea5eb6699f680812.tar.gz 1dd51acfaa6f37aee2dc569e7ab1b320f45c5e972b513ede4af4a0d68c647de4"

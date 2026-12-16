@@ -4,6 +4,9 @@
 # as its notes (scripts/notes.sh), and published (scripts/publish.sh). A check
 # or a build that fails costs no version. Its caller passes its secrets on, for
 # the App sente-registry, which alone may change sente-os/packages.
+#
+# A port of its package/ports is released the same way, alone, with no entry in
+# CHANGES.md: its tag is its name, version and revision.
 name: Release an app
 
 on:
@@ -12,6 +15,9 @@ on:
       app:
         type: string
         required: true
+      port: # to release in its place
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,7 +26,7 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     outputs:
-      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,22 +39,26 @@ jobs:
       - id: check
         env:
           APP: ${{ inputs.app }}
+          PORT: ${{ inputs.port }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          eval "$(grep -m1 '^NAME=' package/build.sh)"
-          if gh release view "$VERSION" > /dev/null 2>&1; then
-            echo "$VERSION is released already: set the next in package/build.sh" >&2
+          recipe=package/${PORT:+ports/$PORT/}build.sh
+          eval "$(grep -m1 '^NAME=' "$recipe")"
+          tag=${PORT:+$PORT-}$VERSION${PORT:+-$REVISION}
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is released already: set the next in $recipe" >&2
             exit 1
           fi
-          bash .packages/scripts/notes.sh "$APP" "$VERSION" > /dev/null
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          bash .packages/scripts/notes.sh "$APP" "$VERSION" "$PORT" > /dev/null
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build:
     needs: check
     uses: ./.github/workflows/build.yml
     with:
       app: ${{ inputs.app }}
+      port: ${{ inputs.port }}
 
   release:
     needs: [check, build]
@@ -70,16 +80,19 @@ jobs:
           pattern: "*-*64"
       - env:
           APP: ${{ inputs.app }}
-          VERSION: ${{ needs.check.outputs.version }}
+          PORT: ${{ inputs.port }}
+          TAG: ${{ needs.check.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Its package for each system, VERSION at any revision.
+          eval "$(grep -m1 '^NAME=' "package/${PORT:+ports/$PORT/}build.sh")"
           for arch in x86_64 arm64; do
-            ls built/*/"$APP-$VERSION"-[0-9]*-$arch.hpkg
+            ls built/*/"$NAME-$VERSION-$REVISION-$arch.hpkg"
           done
-          bash .packages/scripts/notes.sh "$APP" "$VERSION" > "$RUNNER_TEMP/notes.md"
-          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" \
+          bash .packages/scripts/notes.sh "$APP" "$VERSION" "$PORT" > "$RUNNER_TEMP/notes.md"
+          # The newest release a visitor is shown is the app's, never a port's.
+          [ -z "$PORT" ] || not_latest=--latest=false
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" ${not_latest:-} \
             --notes-file "$RUNNER_TEMP/notes.md" built/*/*.hpkg
 
   publish:
@@ -99,10 +112,11 @@ jobs:
           persist-credentials: false
       - env:
           APP: ${{ inputs.app }}
-          VERSION: ${{ needs.check.outputs.version }}
+          PORT: ${{ inputs.port }}
+          TAG: ${{ needs.check.outputs.tag }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
           BOT: ${{ steps.app.outputs.app-slug }}[bot]
         run: |
           export GIT_AUTHOR_NAME="$BOT" GIT_COMMITTER_NAME="$BOT"
           export GIT_AUTHOR_EMAIL="$BOT@users.noreply.github.com" GIT_COMMITTER_EMAIL="$BOT@users.noreply.github.com"
-          bash scripts/publish.sh "$APP" "$VERSION"
+          bash scripts/publish.sh "$APP" "$TAG" "$PORT"

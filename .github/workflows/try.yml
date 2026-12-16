@@ -9,6 +9,9 @@ on:
       app:
         description: The app
         required: true
+      port:
+        description: A port of its package/ports, to build in its place
+        default: ""
       ref:
         description: Its branch, if not main
         default: ""
@@ -21,4 +24,5 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       app: ${{ inputs.app }}
+      port: ${{ inputs.port }}
       ref: ${{ inputs.ref }}
