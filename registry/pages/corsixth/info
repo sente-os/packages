@@ -1,0 +1,15 @@
+package	corsixth
+program	games/corsixth/CorsixTH
+signature	application/x-vnd.CorsixTH
+data	Theme Hospital
+data-check	QDATA
+window	--windowed
+full-screen	--fullscreen
+title	Theme Hospital
+developer	Bullfrog Productions
+publisher	Electronic Arts
+genre	Construction and Management Simulation; Strategy
+released	1997-03-30
+description	Build a hospital, hire its doctors and nurses, and cure patients of illnesses nobody else has heard of, before the money or their patience runs out.\n\nPlayed by CorsixTH, a free engine made anew. It needs the original game's files, from your own copy.
+wikipedia	https://en.wikipedia.org/wiki/Theme_Hospital
+pictures	
