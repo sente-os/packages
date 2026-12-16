@@ -2,7 +2,8 @@
 # Lays out the store's two repositories in out/store, of the packages the
 # registry names: a file in registry/ an app, which begins with "#" and what
 # it is, for the store's page, and has a line for each package of its release,
-# with the repository it is for, its URL and its SHA-256.
+# with the repository it is for, its URL and its SHA-256. One in registry/ports/
+# is a port an app releases and installs, which the page leaves out.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 targets="haiku/x86_64 airos/arm64"
@@ -14,14 +15,17 @@ done
 
 apps='' install=''
 shopt -s nullglob
-for file in registry/*; do
-	name=${file##*/}
+for file in registry/* registry/ports/*; do
+	[ -f "$file" ] || continue
+	name=${file##*/} from=${file##*/}
+	[ "${file%/*}" = registry ] || from='*'
 	while read -r target url sum; do
-		case $target in \#) apps+="<li><a href=\"https://github.com/sente-os/$name\">${name^}</a>: $url $sum</li>"$'\n'
+		case $target in \#) [ "$from" = "$name" ] || continue
+			apps+="<li><a href=\"https://github.com/sente-os/$name\">${name^}</a>: $url $sum</li>"$'\n'
 			install+="pkgman install $name"$'\n'; continue ;; esac
 		package=${url##*/}
 		case " $targets " in *" $target "*) ;; *) echo "$file: no repository $target" >&2; exit 1 ;; esac
-		case $url in https://github.com/sente-os/"$name"/releases/download/*/*-"${target##*/}".hpkg) ;;
+		case $url in https://github.com/sente-os/$from/releases/download/*/"$name"-[0-9]*-"${target##*/}".hpkg) ;;
 			*) echo "$file: $url is not of $name's releases, for $target" >&2; exit 1 ;; esac
 		curl -fsSL -o "out/store/$target/packages/$package" "$url"
 		echo "$sum  out/store/$target/packages/$package" | sha256sum -c --quiet

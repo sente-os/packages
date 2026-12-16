@@ -66,12 +66,21 @@ cxx_addon() { # <its place> <argument of g++>...
 		> "$WORK/$(basename "$1").log" 2>&1
 }
 
+# A port's licence Haiku does not have, of its source, as LICENSE names it.
+add_license() { # <file>
+	mkdir -p "$STAGE$PREFIX/data/licenses"
+	cp "$SRC/$1" "$STAGE$PREFIX/data/licenses/$LICENSE"
+}
+
 # Writes .PackageInfo and the package from $STAGE$PREFIX. It provides NAME and
 # an app: for each program in apps/; arguments are what it requires beyond
 # haiku and gcc's libraries.
 create_package() {
 	cd "$STAGE$PREFIX"
-	local provides requires
+	local provides requires source_urls="\"$HOMEPAGE\""
+	# A port's are its archives', each named in its recipe.
+	[ ! -f "$REPO/packages/$NAME/source" ] \
+		|| source_urls=$(cut -d' ' -f1 "$REPO/packages/$NAME/source" | sed 's/.*/"&"/' | paste -sd' ' -)
 	# app:Name for each program in apps/, which tells a store an app from a
 	# command or a library: a name has no spaces.
 	provides=$( (ls apps 2>/dev/null || true) | tr ' ' '_' | sed -n "/^[A-Za-z0-9_.]*$/s/.*/\tapp:& = $VERSION/p")
@@ -87,7 +96,7 @@ vendor			"Sente"
 copyrights		{ "$COPYRIGHT" }
 licenses		{ "${LICENSE//;/\" \"}" }
 urls			{ "$HOMEPAGE" }
-source-urls		{ "$HOMEPAGE" }
+source-urls		{ $source_urls }
 provides {
 	$NAME = $VERSION
 $provides

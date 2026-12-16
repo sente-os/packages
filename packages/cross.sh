@@ -17,3 +17,16 @@ cxx() { "$TRIPLE-g++" --sysroot=/sysroot "$@" -lgcc_s; }
 
 # It asks for a MIME database, and needs nothing of it for a program.
 mimeset() { mkdir -p "$WORK/mime_db" && command mimeset --mimedb "$WORK/mime_db" "$@"; }
+
+# A port's own build, by its makefile or CMake, with the cross-compilers.
+make() {
+	command make "$@" CC="$TRIPLE-gcc --sysroot=/sysroot" \
+		CXX="$TRIPLE-g++ --sysroot=/sysroot -lgcc_s" AR="$TRIPLE-ar"
+}
+cmake() {
+	case " $* " in *" -S "*) ;; *) command cmake "$@"; return ;; esac
+	command cmake -DCMAKE_SYSTEM_NAME=Haiku -DCMAKE_SYSTEM_PROCESSOR="${TRIPLE%%-*}" \
+		-DCMAKE_SYSROOT=/sysroot -DCMAKE_C_COMPILER="$TRIPLE-gcc" \
+		-DCMAKE_CXX_COMPILER="$TRIPLE-g++" \
+		-DCMAKE_CXX_STANDARD_LIBRARIES=-lgcc_s -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER "$@"
+}

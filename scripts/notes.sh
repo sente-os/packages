@@ -1,12 +1,14 @@
 #!/bin/bash
 # The notes of an app's release, for its page on GitHub, from the app's
-# CHANGES.md in the current folder: scripts/notes.sh APP VERSION. Its entry
+# CHANGES.md in the current folder: scripts/notes.sh APP VERSION [PORT]. Its entry
 # for VERSION, a sentence saying what the release is, then ### New, ### Fixed
 # or ### Upgrading, each paragraph and item joined into one line, as GitHub
 # keeps every line break; then what the app is and how to install it. Fails
-# when CHANGES.md has no entry for VERSION.
+# when CHANGES.md has no entry for VERSION. With a PORT, of the app's
+# package/ports, what its recipe says of it, and how to install it.
 set -euo pipefail
-app=$1 version=$2
+app=$1 version=$2 port=${3:-}
+if [ -z "$port" ]; then
 entry=$(awk -v head="## $version (" '
 	/^## / { on = index($0, head) == 1; next }
 	on' CHANGES.md 2> /dev/null | sed '/./,$!d')
@@ -20,9 +22,14 @@ awk '
 	/^[[:space:]]*(- |#)/ || line == "" { if (line != "") print line; line = $0; next }
 	{ sub(/^[[:space:]]+/, ""); line = line " " $0 }
 	END { if (line != "") print line }' <<< "$entry" | cat -s
+echo
+echo "$(gh api "repos/sente-os/$app" --jq .description)."
+else
+	# The recipe's own words, read without building it.
+	eval "$(sed '/lib\.sh"$/,$d' "package/ports/$port/build.sh")"
+	printf '%s\n\n%s\n\n%s\n' "$SUMMARY" "$DESCRIPTION" "$HOMEPAGE"
+fi
 cat <<N
-
-$(gh api "repos/sente-os/$app" --jq .description).
 
 Install it in Terminal: add Sente's packages once, on Haiku (64-bit Intel or AMD)
 
@@ -34,5 +41,5 @@ or on air/OS (64-bit ARM)
 
 then
 
-    pkgman install $app
+    pkgman install ${port:-$app}
 N

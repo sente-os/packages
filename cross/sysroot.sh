@@ -35,6 +35,20 @@ for file in "$S"/packages/*.hpkg; do
   echo "${file##*/}"
   package extract -C "$S/boot/system" "$file"
 done
+if [ -n "${OPENGL:-}" ]; then
+  mkdir "$S/opengl" && tar -xf "$(fetch $OPENGL)" -C "$S/opengl" --strip-components 1
+  develop=$S/boot/system/develop
+  # As Haiku's own mesa_devel has them; GLX's need X11.
+  mkdir -p "$develop/headers/GL" "$develop/headers/os/opengl"
+  cp "$S"/opengl/include/GL/{gl,glext,glcorearb}.h "$develop/headers/GL/"
+  cp -R "$S"/opengl/include/{EGL,GLES,GLES2,GLES3,KHR} "$develop/headers/"
+  cp "$S/opengl/include/HGL/OpenGLKit.h" "$develop/headers/os/"
+  cp "$S/opengl/include/HGL/opengl/GLView.h" "$develop/headers/os/opengl/"
+  for lib in libGL.so.1 libEGL.so.1 libGLESv2.so.2 libOpenGL.so.0 libGLdispatch.so.0; do
+    cp -L "$S/boot/system/data/airos/non-packaged/lib/$lib" "$develop/lib/"
+    ln -s "$lib" "$develop/lib/${lib%.so.*}.so"
+  done
+fi
 # The C++ runtime programs are built with, which their packages ask for.
 package list -i "$S"/packages/gcc_syslibs-*.hpkg \
   | sed -n 's/.*provides: gcc_syslibs = \([^ ]*\).*/\1/p' | sort -u > "$S/boot/system/lib/gcc_syslibs"

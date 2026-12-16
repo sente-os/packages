@@ -2,9 +2,11 @@
 # Publishes an app's release, its last if no VERSION is given: opens the pull
 # request that has the registry name it, which merges once its checks pass.
 # A release runs it (release.yml), with the token of the App sente-registry;
-# run on your own machine, it is yours: scripts/publish.sh cally [VERSION]
+# run on your own machine, it is yours: scripts/publish.sh cally [TAG]. With a
+# PORT, the release of TAG is that port's, which the app installs.
 set -euo pipefail
-app=$1 version=${2:-}
+app=$1 version=${2:-} port=${3:-}
+file=registry/${port:+ports/}${port:-$app}
 repository=sente-os/packages
 release=$(gh api "repos/sente-os/$app/releases/${version:+tags/}${version:-latest}")
 version=$(jq -r .tag_name <<< "$release")
@@ -24,14 +26,16 @@ git clone -q --depth 1 "$url" "$folder"
 cd "$folder"
 branch=publish-$app-$version
 git switch -q -c "$branch"
-mkdir -p registry
-{ echo "# $(gh api "repos/sente-os/$app" --jq .description)"; lines haiku/x86_64; lines airos/arm64; } > "registry/$app"
+mkdir -p "$(dirname "$file")"
+if [ -z "$port" ]; then about=$(gh api "repos/sente-os/$app" --jq .description); else about=$(jq -r .body <<< "$release" | head -1 | tr -d '\r'); fi
+{ echo "# $about"; lines haiku/x86_64; lines airos/arm64; } > "$file"
 git add registry
 if git diff --cached --quiet; then
 	echo "$app $version is published already"
 	exit 0
 fi
-title="Publish $app $version"
+title="Publish $version"
+[ -n "$port" ] || title="Publish $app $version"
 git commit -qm "$title"
 git push -q --force origin "$branch"
 if [ -z "$(gh pr list -R $repository --head "$branch" --state open --json number --jq '.[].number')" ]; then
