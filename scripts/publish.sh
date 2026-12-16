@@ -32,11 +32,25 @@ if [ -z "$port" ]; then about=$(gh api "repos/sente-os/$app" --jq .description);
 echo "# $about" > "$file"
 bash scripts/targets.sh > "$folder/.git/targets"
 while IFS=$'\t' read -r target folder_of _; do lines "$target" "$folder_of" >> "$file"; done < "$folder/.git/targets"
-if [ -z "$port" ]; then # what the store shows of it, but its screenshots, which are kept here
-	of() { gh api -H "Accept: application/vnd.github.raw" "repos/sente-os/$app/contents/package/$1?ref=$version"; }
-	of build.sh | python3 store/depot.py words "$app" > "$listing/app.json"
-	has=$(gh api "repos/sente-os/$app/git/trees/$version?recursive=1" --jq '.tree[].path')
-	if grep -qx package/pictures/icon.hvif <<< "$has"; then of pictures/icon.hvif > "$listing/icon.hvif"; fi
+of() { gh api -H "Accept: application/vnd.github.raw" "repos/sente-os/$app/contents/$1?ref=$version"; }
+has=$(gh api "repos/sente-os/$app/git/trees/$version?recursive=1" --jq '.tree[] | select(.type == "blob").path')
+# What Games shows of a native game before it is installed.
+page=${port:+package/ports/$port/}page shown=registry/pages/${port:-$app}
+rm -rf "$shown"
+while read -r path; do
+	case ${path#"$page"/} in "$path" | */*) continue ;; esac
+	mkdir -p "$shown"
+	of "$path" > "$shown/${path##*/}"
+done <<< "$has"
+# What the store shows of an app or a native game, but its screenshots, which are kept here.
+if [ -z "$port" ] || [ -f "$shown/info" ]; then
+	about=() listing=registry/${port:-$app}
+	if [ -f "$shown/info" ]; then about=("$shown/info"); fi
+	mkdir -p "$listing"
+	of "package/${port:+ports/$port/}build.sh" | python3 store/depot.py words "${port:-$app}" "${about[@]}" > "$listing/app.json"
+fi
+if [ -z "$port" ]; then
+	if grep -qx package/pictures/icon.hvif <<< "$has"; then of package/pictures/icon.hvif > "$listing/icon.hvif"; fi
 fi
 git add registry
 if git diff --cached --quiet; then
