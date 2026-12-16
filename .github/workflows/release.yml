@@ -51,6 +51,11 @@ jobs:
             exit 1
           fi
           bash .packages/scripts/notes.sh "$APP" "$VERSION" "$PORT" > /dev/null
+          # What scripts/publish.sh takes for the store.
+          if [ -z "$PORT" ]; then
+            python3 .packages/store/depot.py words "$APP" < "$recipe" > /dev/null
+            [ -f package/pictures/icon.hvif ] || echo "::warning::no package/pictures/icon.hvif, so the store shows no icon"
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build:

@@ -5,11 +5,25 @@ The packages of Sente's apps, for [Haiku](https://www.haiku-os.org) and
 and the toolchain the apps are built with.
 
 An app's package is built in its own repository, which releases it, by the
-workflows here. `registry/` names the releases pkgman installs: a release
-publishes itself, by a pull request the App sente-registry opens here
-(`scripts/publish.sh`), which merges once its checks pass. An app's
-`release.yml` passes its secrets on (`secrets: inherit`), the App's key among
-them.
+workflows here. `registry/` is what the store has: a release publishes itself,
+by a pull request the App sente-registry opens here (`scripts/publish.sh`),
+which merges once its checks pass. An app's `release.yml` passes its secrets on
+(`secrets: inherit`), the App's key among them.
+
+What the store has of an app is in `registry/<app>/`:
+
+| File | Is | Changed by |
+|---|---|---|
+| `release` | the release pkgman installs, its packages' addresses and SHA-256 | each release |
+| `app.json` | its summary, description and categories, from its `package/build.sh` | each release |
+| `icon.hvif` | its icon, from its `package/pictures/`, if it has one | each release |
+| `screenshot-1.png`, `-2`, ... | its window on the desktop, 16:10; the first heads its page in Bento | a pull request here |
+
+So a new screenshot needs no release of the app: replace the picture, once the
+version it shows is released. An app with no `release` yet is not in the store.
+Each change here publishes pkg.getsente.io again, with the packages and, in the
+files HaikuDepot reads from Haiku's depot server, the rest (`store/depot.py`),
+so that Bento reads ours as it reads Haiku's.
 
 An app's version is semantic, `0.2.0`, the `VERSION` in its
 `package/build.sh`; its tag and release are named for it alone, and its
