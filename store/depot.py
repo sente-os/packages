@@ -6,7 +6,7 @@ icon, icon.hvif, and its screenshots, screenshot-1.png, screenshot-2.png, ...
 
 writes APP's app.json, from its recipe, package/build.sh: its SUMMARY,
 DESCRIPTION and CATEGORIES; and, of a native game, its title from PAGE, the
-info Games shows of it.
+info Games shows of it, its category games if its recipe names none.
 
     depot.py lay-out REGISTRY STORE REPO_INFO
 
@@ -101,7 +101,7 @@ def words(name, page=None):
     fields = recipe(sys.stdin.read())
     if fields.get("NAME") != name:
         fail(f"{name}: its recipe names {fields.get('NAME')}")
-    categories = fields.get("CATEGORIES", "").split()
+    categories = fields.get("CATEGORIES", "games" if page else "").split()
     known = [code for code, _ in CATEGORIES]
     if not categories or not set(categories) <= set(known):
         fail(f"{name}: its recipe's CATEGORIES are '{' '.join(categories)}', not of {' '.join(known)}")
