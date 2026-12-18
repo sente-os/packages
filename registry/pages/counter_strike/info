@@ -1,0 +1,15 @@
+package	counter_strike
+program	games/xash3d/xash3d-cstrike
+signature	application/x-vnd.FWGS-Xash3D-cstrike
+data	Half-Life
+data-check	cstrike
+window	-windowed
+full-screen	-fullscreen
+title	Counter-Strike
+developer	Valve
+publisher	Sierra Studios
+genre	Shooter
+released	1999-11-08
+description	Two teams, one round at a time: plant the bomb or defuse it, hold the hostages or free them, and buy better weapons with what the last round earned. Against the computer's players or other people over the network.\n\nPlayed by Xash3D, a free engine made anew. It needs the original game's files, from your own copy of Half-Life with Counter-Strike in it.
+wikipedia	https://en.wikipedia.org/wiki/Counter-Strike_(video_game)
+pictures	background.jpg cover.jpg logo.png screenshot-1.jpg screenshot-2.jpg
