@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """What the store shows of each app: registry/APP/ has its words, app.json, its
 icon, icon.hvif, and its screenshots, screenshot-1.png, screenshot-2.png, ...
+A game with a page in registry/pages/ is Games' to show, and no app here. A
+driver, released in registry/ports/, may have no icon.
 
-    depot.py words APP [PAGE] < RECIPE
+    depot.py words APP < RECIPE
 
 writes APP's app.json, from its recipe, package/build.sh: its SUMMARY,
-DESCRIPTION and CATEGORIES; and, of a native game, its title from PAGE, the
-info Games shows of it, its category games if its recipe names none.
+DESCRIPTION and CATEGORIES, and its TITLE, if its name is not that in small
+letters.
 
     depot.py lay-out REGISTRY STORE REPO_INFO
 
@@ -97,21 +99,15 @@ def size(path, data):
     return struct.unpack(">II", data[16:24])
 
 
-def words(name, page=None):
+def words(name):
     fields = recipe(sys.stdin.read())
     if fields.get("NAME") != name:
         fail(f"{name}: its recipe names {fields.get('NAME')}")
-    categories = fields.get("CATEGORIES", "games" if page else "").split()
+    categories = fields.get("CATEGORIES", "").split()
     known = [code for code, _ in CATEGORIES]
     if not categories or not set(categories) <= set(known):
         fail(f"{name}: its recipe's CATEGORIES are '{' '.join(categories)}', not of {' '.join(known)}")
-    title = {}
-    if page:
-        with open(page) as file:
-            about = dict(line.rstrip("\n").split("\t", 1) for line in file if "\t" in line)
-        if not about.get("title"):
-            fail(f"{name}: {page} has no title")
-        title = {"title": about["title"]}
+    title = {"title": fields["TITLE"]} if "TITLE" in fields else {}
     print(json.dumps({
         **title,
         "summary": fields["SUMMARY"],
@@ -121,7 +117,7 @@ def words(name, page=None):
 
 
 def listing(folder):
-    """An app's words, its icon or None, and its screenshots, in order."""
+    """An app's words, its icon, None if it has none, and its screenshots, in order."""
     present = set(os.listdir(folder)) - {"release"}
     files = {}
     for name in present:
@@ -166,12 +162,13 @@ def lay_out(registry, store, repo_info):
     os.makedirs(shots_out, exist_ok=True)
     for name in sorted(os.listdir(registry)):
         folder = os.path.join(registry, name)
-        if name in ("ports", "pages"):
-            continue  # a port is shown by a folder of its own, as an app is, if it is a game
+        if name in ("ports", "pages") or os.path.isdir(os.path.join(registry, "pages", name)):
+            continue
         app, icon, shots = listing(folder)
-        release = os.path.join(folder, "release")
-        if not os.path.exists(release):
-            release = os.path.join(registry, "ports", name)
+        driver = os.path.join(registry, "ports", name)
+        release = driver if os.path.exists(driver) else os.path.join(folder, "release")
+        if not icon and release != driver:
+            fail(f"{folder} has no icon.hvif")
         if not os.path.exists(release):
             print(f"depot: {name}: not released yet")
             continue
@@ -220,7 +217,7 @@ def lay_out(registry, store, repo_info):
                 }],
             })
         print(f"depot: {name}: {' '.join(app['categories'])}, "
-              f"{'an icon' if icon else 'no icon'}, {len(screenshots)} screenshots")
+              f"{len(screenshots)} screenshots")
 
     with open(repo_info) as file:
         template = file.read()
@@ -272,7 +269,7 @@ def lay_out(registry, store, repo_info):
 
 
 if __name__ == "__main__":
-    commands = {("words", 1): words, ("words", 2): words, ("lay-out", 3): lay_out}
+    commands = {("words", 1): words, ("lay-out", 3): lay_out}
     command = commands.get((sys.argv[1] if len(sys.argv) > 1 else "", len(sys.argv) - 2))
     if not command:
         fail(__doc__)

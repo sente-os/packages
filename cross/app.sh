@@ -1,10 +1,11 @@
 #!/bin/bash
 # An app's package for $TARGET, built on Linux: app.sh <app>, by its recipe,
 # package/build.sh, with packages/cross.sh, to which the exports below are.
-# Its source is src/<app>, as its repository has it. app.sh <app>/<port> builds
-# a port of the app's instead, package/ports/<port>: another's program or
-# library, whose release its file source names. What a recipe needs of the
-# ports beside it, by its file needs, is built first.
+# Its source is src/<app>, as its repository has it, or, of another's app that
+# we bring to Haiku, the release its file package/source names. app.sh
+# <app>/<port> builds a port of the app's instead, package/ports/<port>:
+# another's program or library, whose release its file source names. What a
+# recipe needs of the ports beside it, by its file needs, is built first.
 . /repo/cross/common.sh
 use_sysroot
 app=${1%%/*}
@@ -33,12 +34,10 @@ needed() { # <recipe's folder>: builds the ports it needs, and lays them in the 
 	done
 }
 
-port() { # <name>
+unpack() { # <name> <its file source>: lays the source it names in src/<name>
 	local url sum folder archive unpacked top
-	needed "$ports/$1"
-	cp -R "$ports/$1" "$R/packages/$1"
 	# Each archive's address, its SHA-256 and, but for the first, the folder
-	# of the port's source it is unpacked in.
+	# of that source it is unpacked in.
 	while read -r url sum folder; do
 		archive=$(fetch "$url" "$sum")
 		unpacked=$(mktemp -d)
@@ -51,7 +50,13 @@ port() { # <name>
 		[ ${#top[@]} = 1 ] && [ -d "${top[0]}" ] || top=("$unpacked")
 		mkdir -p "$R/src/$1/$folder"
 		cp -R "${top[0]}/." "$R/src/$1/$folder/"
-	done < "$ports/$1/source"
+	done < "$2"
+}
+
+port() { # <name>
+	needed "$ports/$1"
+	cp -R "$ports/$1" "$R/packages/$1"
+	unpack "$1" "$ports/$1/source"
 	recipe "$1"
 }
 
@@ -61,7 +66,11 @@ if [ "$app" != "$1" ]; then
 else
 	name=$app
 	needed "/repo/src/$app/package"
-	cp -R "/repo/src/$app" "$R/src/$app"
+	if [ -f "/repo/src/$app/package/source" ]; then
+		unpack "$app" "/repo/src/$app/package/source"
+	else
+		cp -R "/repo/src/$app" "$R/src/$app"
+	fi
 	cp -R "/repo/src/$app/package" "$R/packages/$app"
 	recipe "$app"
 fi

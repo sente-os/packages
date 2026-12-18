@@ -1,8 +1,0 @@
-{
-  "title": "Counter-Strike",
-  "summary": "Counter-Strike, on Xash3D FWGS",
-  "description": "Plays Counter-Strike, the team shooter, from the files of an installed copy of Half-Life: its rules, weapons and HUD, as FWGS's cs16-client rebuilds it for every processor, with bots to play against offline. A game of Games', which starts it with the files it copied into its own folder.",
-  "categories": [
-    "games"
-  ]
-}

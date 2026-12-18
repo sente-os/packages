@@ -1,8 +1,0 @@
-{
-  "title": "Quake III Arena",
-  "summary": "ioquake3, an engine for Quake III Arena",
-  "description": "Plays Quake III Arena and Team Arena, the arena shooters, from the files of an installed copy: in a window or full screen, alone against bots or over the network. A game of Games', which starts it with the files it copied into its own folder.",
-  "categories": [
-    "games"
-  ]
-}

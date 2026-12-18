@@ -1,8 +1,0 @@
-{
-  "title": "Xonotic",
-  "summary": "Xonotic, a fast arena shooter",
-  "description": "The engine of Xonotic, a free arena shooter, against bots or over the network: in a window or full screen, drawn with OpenGL on the GPU, which it needs. A game of Games', which starts it with the game's files, fetched from Xonotic's makers into its own folder.",
-  "categories": [
-    "games"
-  ]
-}
