@@ -1,0 +1,2 @@
+# virtio_gpu_3d, 3D on the host's GPU for air/OS in QEMU
+airos/arm64 https://github.com/sente-os/virtio-gpu-3d/releases/download/v0.1/virtio_gpu_3d-0.1-1-airos-arm64.hpkg c7207d72be050b8f22d00caa702ae236cf12f242b17d7d48899c157a541d5118

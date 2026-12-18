@@ -51,6 +51,10 @@ with. One an app installs, as Games does its emulators, is released alone, by
 the same `release` with a `port`, tagged `<port>-<version>-<revision>`, so a
 release of the app builds none of them. `registry/ports/` names those.
 
+A driver that is no app's, as `virtio_gpu_3d` is, built in its own repository
+and for one system alone, is in `registry/ports/` too, by a pull request here,
+its words in `registry/<name>/app.json`.
+
 A native game of Games' has a page, what Games shows of it before it is
 installed: `page/` in an app's repository, or in a port's folder, with `info`,
 a `key<tab>value` line each, and the pictures it names. Its release puts the
