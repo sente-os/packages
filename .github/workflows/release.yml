@@ -6,7 +6,9 @@
 # the App sente-registry, which alone may change sente-os/packages.
 #
 # A port of its package/ports is released the same way, alone, with no entry in
-# CHANGES.md: its tag is its name, version and revision.
+# CHANGES.md: its tag is its name, version and revision. Another's app that we
+# bring to Haiku, which has a package/source, keeps its author's version, so its
+# tag and its entry have our revision too.
 name: Release an app
 
 on:
@@ -45,16 +47,20 @@ jobs:
         run: |
           recipe=package/${PORT:+ports/$PORT/}build.sh
           eval "$(grep -m1 '^NAME=' "$recipe")"
-          tag=${PORT:+$PORT-}$VERSION${PORT:+-$REVISION}
+          tag=${PORT:+$PORT-}$VERSION
+          if [ -n "$PORT" ] || [ -f package/source ]; then tag+=-$REVISION; fi
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag is released already: set the next in $recipe" >&2
             exit 1
           fi
-          bash .packages/scripts/notes.sh "$APP" "$VERSION" "$PORT" > /dev/null
+          bash .packages/scripts/notes.sh "$APP" "$tag" "$PORT" > /dev/null
           # What scripts/publish.sh takes for the store.
-          if [ -z "$PORT" ]; then
+          if [ -z "$PORT" ] && [ ! -d page ]; then
             python3 .packages/store/depot.py words "$APP" < "$recipe" > /dev/null
-            [ -f package/pictures/icon.hvif ] || echo "::warning::no package/pictures/icon.hvif, so the store shows no icon"
+            if [ ! -f package/pictures/icon.hvif ]; then
+              echo "no package/pictures/icon.hvif, which the store shows it by" >&2
+              exit 1
+            fi
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -98,7 +104,7 @@ jobs:
             cp "built/$target/$NAME-$VERSION-$REVISION-$arch.hpkg" \
               "packages/$NAME-$VERSION-$REVISION-$target.hpkg"
           done < "$RUNNER_TEMP/targets"
-          bash .packages/scripts/notes.sh "$APP" "$VERSION" "$PORT" > "$RUNNER_TEMP/notes.md"
+          bash .packages/scripts/notes.sh "$APP" "$TAG" "$PORT" > "$RUNNER_TEMP/notes.md"
           # The newest release a visitor is shown is the app's, never a port's.
           [ -z "$PORT" ] || not_latest=--latest=false
           gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" ${not_latest:-} \

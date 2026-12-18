@@ -15,8 +15,8 @@ What the store has of an app is in `registry/<app>/`:
 | File | Is | Changed by |
 |---|---|---|
 | `release` | the release pkgman installs, its packages' addresses and SHA-256 | each release |
-| `app.json` | its summary, description and categories, from its `package/build.sh` | each release |
-| `icon.hvif` | its icon, from its `package/pictures/`, if it has one | each release |
+| `app.json` | its title, if not its package's name, its summary, description and categories, from its `package/build.sh` | each release |
+| `icon.hvif` | its icon, from its `package/pictures/`; the store refuses an app without one | each release |
 | `screenshot-1.png`, `-2`, ... | its window on the desktop, 16:10; the first heads its page in Bento | a pull request here |
 
 So a new screenshot needs no release of the app: replace the picture, once the
@@ -44,6 +44,11 @@ A sentence saying what the release is.
 - ...
 ```
 
+Another's app that we bring to Haiku, as Resonant Grand is, is an app with a
+repository of its own, whose `package/source` names its author's release, as a
+port's does, in place of a source of ours. Its version is its author's, so its
+tag and its entry in `CHANGES.md` have our revision too, `12.1.0-4`.
+
 An app's ports are others' programs and libraries it installs or is linked
 with, each a recipe in its `package/ports/<port>/`: `build.sh`; `source`, its
 release's address and SHA-256; `needs`, the ports beside it that it is built
@@ -59,9 +64,9 @@ A native game of Games' has a page, what Games shows of it before it is
 installed: `page/` in an app's repository, or in a port's folder, with `info`,
 a `key<tab>value` line each, and the pictures it names. Its release puts the
 page in `registry/pages/<game>/`, and each system's repository that has the
-game serves it, in `games/`. A port's has its words in
-`registry/<port>/app.json` as well, so Bento and HaikuDepot show it by its
-title, among the games.
+game serves it, in `games/`. It
+is shown there alone: to the store it is a part of Games', as an emulator is,
+and no app, so it has no `app.json` or icon.
 
 A release refuses a version released already, or one with no entry, before
 it builds anything; its notes are the entry, each item on one line, with how

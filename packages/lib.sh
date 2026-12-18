@@ -1,7 +1,8 @@
 # What every packages/<name>/build.sh shares. A build.sh sets NAME, VERSION,
 # REVISION, SUMMARY, DESCRIPTION, LICENSE (several apart by ";"), COPYRIGHT,
-# whose holders Bento says made it, and HOMEPAGE, sources this, builds into
-# $STAGE$PREFIX, and ends with create_package.
+# whose holders Bento says made it, HOMEPAGE, and TITLE, if its name is not
+# that in small letters, sources this, builds into $STAGE$PREFIX, and ends with
+# create_package.
 #
 # Runs on Linux, in the container cross/run.sh starts, from a copy of this
 # repository: the app is in src/<name>, its recipe in packages/<name>, and the
@@ -55,7 +56,8 @@ add_resources() { # <program> <resources>...
 	local rsrc=$WORK/$(basename "$1").rsrc
 	(cd "$REPO/packages/$NAME" && rc -o "$rsrc" "${@:2}")
 	xres -o "$1" "$rsrc"
-	mimeset -f "$1"
+	register "$1"
+	programs=$((${programs:-0} + 1))
 }
 
 # An add-on in C++, of the recipe's folder, that a program of the system loads.
@@ -118,4 +120,12 @@ EOF
 	rm -f "$package"
 	package create -q -C . "$package"
 	ls -l "$package"
+	# mimeset may write nothing and succeed (cross.sh), and a program is then one
+	# no icon shows and nothing starts.
+	local listed signed entries
+	listed=$(package list -a "$package")
+	signed=$(grep -c '<BEOS:APP_SIG ' <<< "$listed" || true)
+	entries=$(grep -c '<META:PREF_APP ' <<< "$listed" || true)
+	[ "$signed" = "${programs:-0}" ] && [ "$entries" -ge "${programs:-0}" ] \
+		|| { echo "$NAME: of its ${programs:-0} programs, $signed have their signature and $entries an entry in the MIME database" >&2; exit 1; }
 }

@@ -15,8 +15,24 @@ build_ocaml() { # <program>, as dune names it
 # gcc's shared library too, as Haiku's own g++ links it.
 cxx() { "$TRIPLE-g++" --sysroot=/sysroot "$@" -lgcc_s; }
 
-# It asks for a MIME database, and needs nothing of it for a program.
-mimeset() { mkdir -p "$WORK/mime_db" && command mimeset --mimedb "$WORK/mime_db" "$@"; }
+# A program's signature, flags and icons, as its attributes, and its entry in the
+# package's MIME database, as Haiku's own packages have one for each of theirs:
+# it is started by its signature through it. mimeset does so only for a file its
+# own database tells is a program. Here that is one rule, Haiku's for ELF
+# (src/data/mime_db/application/x-vnd.be-elfexecutable): with none it calls
+# each program plain data, writes nothing else and succeeds.
+register() { # <program>
+	local known=$WORK/mime_db entries=$STAGE$PREFIX/data/mime_db elf
+	elf=$known/application/x-vnd.be-elfexecutable
+	if [ ! -d "$elf" ]; then
+		mkdir -p "$elf"
+		addattr -t string META:TYPE application/x-vnd.Be-elfexecutable "$elf"
+		addattr -t string META:SNIFF_RULE '0.90 (0x7f454c46)' "$elf"
+	fi
+	mkdir -p "$entries"
+	mimeset -f --mimedb "$known" "$1"
+	mimeset -f --apps --mimedb "$entries" --mimedb "$known" "$1"
+}
 
 # A port's own build, by its configure, makefile or CMake, with the
 # cross-compilers.
