@@ -1,3 +1,3 @@
 # OpenTTD, a transport company simulation
-airos/arm64 https://github.com/sente-os/games/releases/download/openttd-15.3-2/openttd-15.3-2-airos-arm64.hpkg 6065f884cfba1240f0ce12d8e04825cf90babef1ffbda07e1dd87b51005199e5
-haiku/x86_64 https://github.com/sente-os/games/releases/download/openttd-15.3-2/openttd-15.3-2-haiku-x86_64.hpkg ddb15323b758a12ad945547264907e2d4aef7d83dc3fd7b289ff574ad3c72164
+airos/arm64 https://github.com/sente-os/games/releases/download/openttd-15.3-3/openttd-15.3-3-airos-arm64.hpkg aa04c15da1f7d3da25e7114c1b669b58fed779355c4ebcc255839e03eb62a72f
+haiku/x86_64 https://github.com/sente-os/games/releases/download/openttd-15.3-3/openttd-15.3-3-haiku-x86_64.hpkg c1653997895a37340171f49528445f9c94b4140a73998176f0f7741e2c487f90
