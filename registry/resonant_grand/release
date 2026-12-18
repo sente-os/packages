@@ -1,0 +1,3 @@
+# A concert grand piano computed as it is played, for Haiku and air/OS
+airos/arm64 https://github.com/sente-os/resonant_grand/releases/download/12.1.0-5/resonant_grand-12.1.0-5-airos-arm64.hpkg a5b36eeaf782710941ba8b6b5d38aeda99266f14b540699213ae8e8ec4978452
+haiku/x86_64 https://github.com/sente-os/resonant_grand/releases/download/12.1.0-5/resonant_grand-12.1.0-5-haiku-x86_64.hpkg 632484df8de0e57675fc7df1bb3596945b5172e79a7b497419a6cabaf8aa4589
