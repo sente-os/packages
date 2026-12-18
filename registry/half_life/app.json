@@ -1,0 +1,8 @@
+{
+  "title": "Half-Life",
+  "summary": "Half-Life, on Xash3D FWGS",
+  "description": "Plays Half-Life, the shooter, from the files of an installed copy: its rules, monsters and weapons, from Valve's SDK as FWGS keeps it for every processor. A game of Games', which starts it with the files it copied into its own folder.",
+  "categories": [
+    "games"
+  ]
+}
