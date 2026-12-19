@@ -1,6 +1,6 @@
 {
-  "summary": "The Boffin Kit, a language model on this computer",
-  "description": "Runs a language model on this computer's processor, offline, for Sente's programs. Boffin, its window, chats with a model; the command boffin asks its service, which answers every program.",
+  "summary": "A local AI assistant",
+  "description": "Chat with a language model that runs on your own computer, offline. Other apps can use it too, through a shared system service.",
   "categories": [
     "systemandutilities"
   ]
