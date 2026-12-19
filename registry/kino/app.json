@@ -1,6 +1,6 @@
 {
-  "summary": "Kino, a film player",
-  "description": "Plays films and video with the system's Media Kit, in a window or on the full screen, and sends them to an Apple TV over AirPlay.",
+  "summary": "A video player",
+  "description": "Plays video files in a window or on the full screen, with subtitles and a choice of audio and video tracks, and remembers where you left each.",
   "categories": [
     "video"
   ]
