@@ -1,3 +1,3 @@
-# Finds programs, games and files on Haiku and air/OS
-airos/arm64 https://github.com/sente-os/spotty/releases/download/0.2.0/spotty-0.2.0-1-airos-arm64.hpkg bf2f5dcd20397cf3368882e917a955146121ac81117d426fc4868ea8afde76fa
-haiku/x86_64 https://github.com/sente-os/spotty/releases/download/0.2.0/spotty-0.2.0-1-haiku-x86_64.hpkg 19e0d802080e7f7f507598efeed584bfc870f6f5067df27f8443e41a4f7ee933
+# A desktop search and launcher for Haiku
+airos/arm64 https://github.com/sente-os/spotty/releases/download/0.3.0/spotty-0.3.0-1-airos-arm64.hpkg a045026b0529cb90189a1c032e67470a7864abaadb2a93171059e10fffa6bf54
+haiku/x86_64 https://github.com/sente-os/spotty/releases/download/0.3.0/spotty-0.3.0-1-haiku-x86_64.hpkg e706c3093d47cf46e3729c0a8402fa32ef5e191287899af3ab3fe61b2a7e1aaf
