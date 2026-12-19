@@ -1,0 +1,3 @@
+# A Commandos: Behind Enemy Lines engine for Haiku
+airos/arm64 https://github.com/sente-os/lovat/releases/download/0.1.0/lovat-0.1.0-1-airos-arm64.hpkg 52c2bc4bb0f612943f69d466e878f9808c09afb4f167d61b23aa498c14e0243c
+haiku/x86_64 https://github.com/sente-os/lovat/releases/download/0.1.0/lovat-0.1.0-1-haiku-x86_64.hpkg 6ab6b5da6c4aa8f45b167cd3eba082babc1f2281b570b8f0ae534f32ffad0ce6
