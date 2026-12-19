@@ -1,6 +1,6 @@
 {
-  "summary": "Spotty, which finds programs, games and files from Alt+Space",
-  "description": "A palette, as Spotlight's is, over every window and workspace: Alt+Space anywhere, or its icon in Deskbar's tray, shows it; it finds programs, games and your files by name as you type, and Enter opens the one selected.",
+  "summary": "A desktop search and launcher",
+  "description": "Find and open apps, games, files and bookmarks from anywhere on the desktop. Press Alt+Space and start typing.",
   "categories": [
     "systemandutilities"
   ]
