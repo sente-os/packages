@@ -1,6 +1,6 @@
 {
-  "summary": "Maps, a map of the world",
-  "description": "A map of the world to move over and zoom into, which finds streets, towns and places as you type and keeps your favorites. The map and its search come over the internet, from OpenFreeMap and Photon.",
+  "summary": "A map viewer",
+  "description": "Explore the world, search for places and addresses, and see a place's details, with its opening hours where they are known.",
   "categories": [
     "systemandutilities"
   ]
