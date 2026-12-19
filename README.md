@@ -54,7 +54,8 @@ with, each a recipe in its `package/ports/<port>/`: `build.sh`; `source`, its
 release's address and SHA-256; `needs`, the ports beside it that it is built
 with. One an app installs, as Games does its emulators, is released alone, by
 the same `release` with a `port`, tagged `<port>-<version>-<revision>`, so a
-release of the app builds none of them. `registry/ports/` names those.
+release of the app builds none of them. `registry/ports/` names those. A port
+can be our own program too, from its repository's release, as Games' Lovat is.
 
 A driver that is no app's, as `virtio_gpu_3d` is, built in its own repository
 and for one system alone, is in `registry/ports/` too, by a pull request here,
