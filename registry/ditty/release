@@ -1,3 +1,3 @@
-# A music player in Winamp 2's skins, for Haiku and air/OS
-airos/arm64 https://github.com/sente-os/ditty/releases/download/0.2.0/ditty-0.2.0-1-airos-arm64.hpkg a7058b60c935e873b801ca6d544459d96395e18b25139a6c8049ec016acb7a35
-haiku/x86_64 https://github.com/sente-os/ditty/releases/download/0.2.0/ditty-0.2.0-1-haiku-x86_64.hpkg 09a9ae648dd613714fbadca72c5e0594901064ac8b15cf17e8bf482403a005d6
+# A music player for Haiku
+airos/arm64 https://github.com/sente-os/ditty/releases/download/0.2.1/ditty-0.2.1-1-airos-arm64.hpkg ba0b7de521d81d3d1e0d1b38f63c3073d7fb745787ab5167ba735d05fd774f1f
+haiku/x86_64 https://github.com/sente-os/ditty/releases/download/0.2.1/ditty-0.2.1-1-haiku-x86_64.hpkg 5d2010eabe64d6cdb13123d9e92c7d3231333754917f6a1a9b1e1757ad7c5132
