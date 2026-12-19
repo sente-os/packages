@@ -1,0 +1,15 @@
+package	lovat
+program	games/lovat/Lovat
+signature	application/x-vnd.sente-lovat
+data	Commandos Behind Enemy Lines
+data-check	WARGAME.DIR
+window	--windowed
+full-screen	--fullscreen
+title	Commandos: Behind Enemy Lines
+developer	Pyro Studios
+publisher	Eidos Interactive
+genre	Stealth; Strategy
+released	1998-08-28
+description	Lead a handful of Allied specialists, each with a trade of their own, through twenty missions behind the German lines, from Norway and Africa to Normandy and the Rhine. Watch where the guards look, pass when they turn away, and leave nobody behind.\n\nPlayed by Sente's own engine, made anew. It needs the original game's files, from your own copy.
+wikipedia	https://en.wikipedia.org/wiki/Commandos:_Behind_Enemy_Lines
+pictures	background.jpg cover.jpg logo.png screenshot-1.jpg screenshot-2.jpg screenshot-3.jpg screenshot-4.jpg screenshot-5.jpg screenshot-6.jpg screenshot-7.jpg screenshot-8.jpg
