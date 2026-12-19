@@ -1,0 +1,3 @@
+# D2Decomp, an open engine for Diablo II
+airos/arm64 https://github.com/sente-os/games/releases/download/d2decomp-0.18.0-1/d2decomp-0.18.0-1-airos-arm64.hpkg 208dc2f8c8eae87728aeb6555a842eaf921d0315bdb5c5513c1565e8851f111a
+haiku/x86_64 https://github.com/sente-os/games/releases/download/d2decomp-0.18.0-1/d2decomp-0.18.0-1-haiku-x86_64.hpkg 02f75c2af4fc40675e46728b0263d9bc6e2d5841a2bad9708d819d96a38a93be
