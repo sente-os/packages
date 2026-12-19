@@ -1,7 +1,6 @@
 # packages
 
-The packages of Sente's apps, for [Haiku](https://www.haiku-os.org) and
-[air/OS](https://airos.works), at [pkg.getsente.io](https://pkg.getsente.io),
+The packages of Sente's apps, for [Haiku](https://www.haiku-os.org), at [pkg.getsente.io](https://pkg.getsente.io),
 and the toolchain the apps are built with.
 
 An app's package is built in its own repository, which releases it, by the
