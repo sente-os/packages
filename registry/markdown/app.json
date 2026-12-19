@@ -1,6 +1,6 @@
 {
-  "summary": "Markdown, a reader and editor of Markdown files",
-  "description": "Opens a Markdown file as a page to read, and edits it as it is written, its headings, lists and emphasis shown as they will look.",
+  "summary": "A Markdown reader and editor",
+  "description": "Read Markdown files as formatted pages, edit them with live formatting, tick off tasks and export to PDF.",
   "categories": [
     "productivity"
   ]
