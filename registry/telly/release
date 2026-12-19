@@ -1,3 +1,3 @@
-# Live television over the internet, for Haiku and air/OS
-airos/arm64 https://github.com/sente-os/telly/releases/download/0.2.0/telly-0.2.0-1-airos-arm64.hpkg 2a67db80664e95d79504228d4fe4458f867edc6ccefa73db326088837b70badd
-haiku/x86_64 https://github.com/sente-os/telly/releases/download/0.2.0/telly-0.2.0-1-haiku-x86_64.hpkg 5df53e50bccf30ee40595ab56017d14cb0829b30f62b39ca6362eb3d7e3edfbc
+# An IPTV player for Haiku
+airos/arm64 https://github.com/sente-os/telly/releases/download/0.2.1/telly-0.2.1-1-airos-arm64.hpkg 0a8d770ba6e20e60883ddb4ff07cc8ab9cd4e1133710cf15985e097155373606
+haiku/x86_64 https://github.com/sente-os/telly/releases/download/0.2.1/telly-0.2.1-1-haiku-x86_64.hpkg 509afa6e71998d4c63c8d499eafea97deb2d85a0a1e27645054bd5e5d6ddaaea
