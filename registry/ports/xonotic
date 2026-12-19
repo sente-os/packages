@@ -1,3 +1,3 @@
 # Xonotic, a fast arena shooter
-airos/arm64 https://github.com/sente-os/games/releases/download/xonotic-0.8.6-2/xonotic-0.8.6-2-airos-arm64.hpkg fd8a9e189e53df5e618986cbc615015016cfa298d64367969d42d159b964b43d
-haiku/x86_64 https://github.com/sente-os/games/releases/download/xonotic-0.8.6-2/xonotic-0.8.6-2-haiku-x86_64.hpkg 33594052a578f41655eb21d54432e24bcf08ccb984fc0e317160cb090aa42962
+airos/arm64 https://github.com/sente-os/games/releases/download/xonotic-0.8.6-3/xonotic-0.8.6-3-airos-arm64.hpkg 5aeab14b74008549bbf8dc0fc8501f88fb95264893bf1f040c694a5aa5d38a2b
+haiku/x86_64 https://github.com/sente-os/games/releases/download/xonotic-0.8.6-3/xonotic-0.8.6-3-haiku-x86_64.hpkg cf793a69cd4e24e699c21a65eae6b4f78af9daf032f5b0ab2e1e5fa324305888
