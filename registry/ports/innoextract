@@ -1,0 +1,3 @@
+# Unpacks installers for Windows made with Inno Setup
+airos/arm64 https://github.com/sente-os/games/releases/download/innoextract-1.10_20250206-1/innoextract-1.10_20250206-1-airos-arm64.hpkg 728aced35228b7352a0ed1d5a352ad0cbd8e8494f260d88693e75d7fb48f291c
+haiku/x86_64 https://github.com/sente-os/games/releases/download/innoextract-1.10_20250206-1/innoextract-1.10_20250206-1-haiku-x86_64.hpkg d687458f788737becd554798b7c8e62544276bb3a1e8f4d1ab61cdc742f2b109
