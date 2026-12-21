@@ -1,0 +1,3 @@
+# A web browser for Haiku
+airos/arm64 https://github.com/sente-os/flit/releases/download/0.1.0/flit-0.1.0-1-airos-arm64.hpkg 8984e4c33b5cb4c59c4e0e092b3ed7df92609a5f9e1c8295367c7a3ccf0c28f8
+haiku/x86_64 https://github.com/sente-os/flit/releases/download/0.1.0/flit-0.1.0-1-haiku-x86_64.hpkg abbf15cc4601a0cc51fb82c8ba1a8b94b83400a419772dc73bee855a28756d4a
