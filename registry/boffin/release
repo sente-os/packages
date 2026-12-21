@@ -1,3 +1,3 @@
 # A local AI assistant for Haiku
-airos/arm64 https://github.com/sente-os/boffin/releases/download/0.2.1/boffin-0.2.1-1-airos-arm64.hpkg fd301c4877c2a79bcc9bbc5bb801bf1bb0259e7f19a8450d8235c2ccc0fd941f
-haiku/x86_64 https://github.com/sente-os/boffin/releases/download/0.2.1/boffin-0.2.1-1-haiku-x86_64.hpkg 21524a516c2e9c2ab72980698bdf9e4d81e41b1d2aba3c1b33a343653ad33450
+airos/arm64 https://github.com/sente-os/boffin/releases/download/0.2.2/boffin-0.2.2-1-airos-arm64.hpkg 9e39f004d6194483620ea325bba64b47947ae1057fe962652366911946595902
+haiku/x86_64 https://github.com/sente-os/boffin/releases/download/0.2.2/boffin-0.2.2-1-haiku-x86_64.hpkg 88b6650b2bd8ccc050bb0164962c547dd124e9ffefde058dc3ffed197a5b7851
