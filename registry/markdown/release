@@ -1,3 +1,3 @@
 # A Markdown reader and editor for Haiku
-airos/arm64 https://github.com/sente-os/markdown/releases/download/0.2.2/markdown-0.2.2-1-airos-arm64.hpkg 5ec4dc523340a7f53d966294eec618f647cf87f3e0e895612df44f00e03beb92
-haiku/x86_64 https://github.com/sente-os/markdown/releases/download/0.2.2/markdown-0.2.2-1-haiku-x86_64.hpkg 6fb744c7fa58b8849cb8a206d3f0928f5fb4374fd0197993485c45bfecea36c0
+airos/arm64 https://github.com/sente-os/markdown/releases/download/0.2.3/markdown-0.2.3-1-airos-arm64.hpkg 7091093384344212a70046b6cf067210c8bdbf21408881b42351a5454be7da01
+haiku/x86_64 https://github.com/sente-os/markdown/releases/download/0.2.3/markdown-0.2.3-1-haiku-x86_64.hpkg d60bfe92f8718a1eb1dcde17c50591d7c352d7bf60b0df1a5ced8ce0aca9bb6b
