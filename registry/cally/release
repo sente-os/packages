@@ -1,3 +1,3 @@
 # A Deskbar calendar for Haiku
-airos/arm64 https://github.com/sente-os/cally/releases/download/0.2.1/cally-0.2.1-1-airos-arm64.hpkg 15d6f1e9c2235cfcdcbda6f26cb32988a8b67e11c53ab3b4453c3b3074affa44
-haiku/x86_64 https://github.com/sente-os/cally/releases/download/0.2.1/cally-0.2.1-1-haiku-x86_64.hpkg 2a0c6053f070d4f8742825185aa673b36542405123552852fe94559ac7aef3de
+airos/arm64 https://github.com/sente-os/cally/releases/download/0.2.2/cally-0.2.2-1-airos-arm64.hpkg e61577f4c33fc6884e6fdab760cf4e06dd92a57781b61ec148d7f2390c45b98a
+haiku/x86_64 https://github.com/sente-os/cally/releases/download/0.2.2/cally-0.2.2-1-haiku-x86_64.hpkg 8d447d13fa03407ab7d8f1fd2dcc19af5bfeaaf4baf383c71b6a5c46963559dc
