@@ -1,3 +1,3 @@
 # A music player for Haiku
-airos/arm64 https://github.com/sente-os/ditty/releases/download/0.2.2/ditty-0.2.2-1-airos-arm64.hpkg 0aa310a08e112e06a28ba3aa996a0a0e25289ffd8b55198173e64a725d8dfa1d
-haiku/x86_64 https://github.com/sente-os/ditty/releases/download/0.2.2/ditty-0.2.2-1-haiku-x86_64.hpkg 6c100af5f0dbd3961c457b1c5e24da54fb76c02a825f6d8ee3bb24ea724ae131
+airos/arm64 https://github.com/sente-os/ditty/releases/download/0.2.3/ditty-0.2.3-1-airos-arm64.hpkg 13921902bbb64c7a4364349db1ccd464e5025048144e3096b2f427de79d5150f
+haiku/x86_64 https://github.com/sente-os/ditty/releases/download/0.2.3/ditty-0.2.3-1-haiku-x86_64.hpkg c60b90002936413316e90b33286fc892da0d1cec68e5c8f8d1a0a6f50fe1f920
