@@ -1,3 +1,3 @@
 # A solitaire collection for Haiku
-airos/arm64 https://github.com/sente-os/solitaire/releases/download/0.2.1/solitaire-0.2.1-1-airos-arm64.hpkg a7551952e4c3bcdbecc64aeddcfb4dc6cb1f1d8b08cb646f4beb827b77687167
-haiku/x86_64 https://github.com/sente-os/solitaire/releases/download/0.2.1/solitaire-0.2.1-1-haiku-x86_64.hpkg 7ba48641f73fe165c1a2258a2597205e926e723f5dd074b4a2fd9dfb192c40e6
+airos/arm64 https://github.com/sente-os/solitaire/releases/download/0.2.2/solitaire-0.2.2-1-airos-arm64.hpkg 5186c346f59b360996d1c1c888f75e048258935892bfd13c55ebd767bb663a2d
+haiku/x86_64 https://github.com/sente-os/solitaire/releases/download/0.2.2/solitaire-0.2.2-1-haiku-x86_64.hpkg 63ea0b70e3abe24cceae709d0b0d389b8589ed0b40f1382cf485b04681cc2c76
