@@ -23,7 +23,7 @@ eqaf https://github.com/mirage/eqaf/releases/download/v0.10/eqaf-0.10.tbz 67d136
 fmt https://github.com/dune-universe/fmt/releases/download/v0.11.0%2Bdune/fmt-0.11.0.dune.tbz 1df182f0851793f2a250ac6d957d188eb5c37d658a7bfd29a6498bce022fec30
 fpath https://github.com/dune-universe/fpath/archive/refs/tags/v0.7.3+dune.tar.gz 792ecf88d2a311596106e30775864629558ed0c2d0501590fda55f363dbb6ebc
 gmap https://github.com/hannesm/gmap/releases/download/0.3.0/gmap-0.3.0.tbz 04dd9e6226ac8f8fb4ccb6021048702e34a482fb9c1d240d3852829529507c1c
-guitype https://github.com/sente-os/guitype/releases/download/0.8.0/guitype-0.8.0.tar.gz b68c2c6c6e35e92367e72638721b47de934b35e81c801432803a0419249deb10
+guitype https://github.com/sente-os/guitype/releases/download/0.8.1/guitype-0.8.1.tar.gz 349bfabcc4ee4a2c8997090c6b9d189809c6d58134f01c2ed467633086236592
 hmap https://github.com/dune-universe/hmap/releases/download/v0.8.1%2Bdune/hmap-0.8.1.dune.tbz e1c87e4407c285caab596200b39983e43e932f6d67120087e2652548bcbb5a87
 iomux https://github.com/ocaml-multicore/ocaml-iomux/releases/download/v0.4/iomux-0.4.tbz 1e393fae559476848c5c70525076b11070e806a549eebae084b046a9772bab35
 ipaddr https://github.com/mirage/ocaml-ipaddr/releases/download/v5.6.2/ipaddr-5.6.2.tbz 08a3fa6e6411490b6661e5b10229ea9ec6b8c3738e9f6b255859b13f145be136
