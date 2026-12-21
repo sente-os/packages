@@ -1,3 +1,3 @@
 # A video player for Haiku
-airos/arm64 https://github.com/sente-os/kino/releases/download/0.1.2/kino-0.1.2-1-airos-arm64.hpkg 00e05720031fd0f8c044a6a7c157e9244cc82af8f79225fe7b07464d4a1ed37f
-haiku/x86_64 https://github.com/sente-os/kino/releases/download/0.1.2/kino-0.1.2-1-haiku-x86_64.hpkg 775cf9705bb11cb79c06f5ef887de3ba27f91ed216380956689e4cac62500369
+airos/arm64 https://github.com/sente-os/kino/releases/download/0.1.3/kino-0.1.3-1-airos-arm64.hpkg 60aff5e72821eae4403abf468852cc815268e1c81ea19c3f650dcd370d2c9c5b
+haiku/x86_64 https://github.com/sente-os/kino/releases/download/0.1.3/kino-0.1.3-1-haiku-x86_64.hpkg 65a91337872a1d2ccbd0ff890d9cbf724d9a972250c0e056083b867781bb14b5
