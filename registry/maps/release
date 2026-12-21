@@ -1,3 +1,3 @@
 # A map viewer for Haiku
-airos/arm64 https://github.com/sente-os/maps/releases/download/0.3.1/maps-0.3.1-1-airos-arm64.hpkg 84aa980891d8330d40521a49e7fe02e9795790caa1d21c5f9cadf3ab4fcdb230
-haiku/x86_64 https://github.com/sente-os/maps/releases/download/0.3.1/maps-0.3.1-1-haiku-x86_64.hpkg 279eab1408ab72294eed393a0effa8aa761ed6ed0d7c85368a1e44a64f637c6b
+airos/arm64 https://github.com/sente-os/maps/releases/download/0.3.2/maps-0.3.2-1-airos-arm64.hpkg 34b7b2f6f2347e5cca94adee44d3c9c0f1a3147e3c4fe493eeb3e80076f24bb2
+haiku/x86_64 https://github.com/sente-os/maps/releases/download/0.3.2/maps-0.3.2-1-haiku-x86_64.hpkg e0c922d445b5fac14bc5acbc2bb4505934609c0a8d365117d9a92ca35fe6c0dd
