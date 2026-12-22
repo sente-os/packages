@@ -1,3 +1,3 @@
-# Genesis Plus GX, the Sega 8 and 16-bit emulator, as a libretro core
-airos/arm64 https://github.com/sente-os/games/releases/download/genesis_plus_gx_libretro-1.7.4_20261125-3/genesis_plus_gx_libretro-1.7.4_20261125-3-airos-arm64.hpkg 9c2cd7b4da3278058c66f9dfb722554a71c12acacfa66238fc4308d11108fa9d
-haiku/x86_64 https://github.com/sente-os/games/releases/download/genesis_plus_gx_libretro-1.7.4_20261125-3/genesis_plus_gx_libretro-1.7.4_20261125-3-haiku-x86_64.hpkg d98ff35fa59f9c914a3dfa599902816e16ab054d9f9635459f6e067de12f4608
+# A Sega 8 and 16-bit emulator, as a libretro core
+airos/arm64 https://github.com/sente-os/games/releases/download/genesis_plus_gx_libretro-1.7.4_20261125-4/genesis_plus_gx_libretro-1.7.4_20261125-4-airos-arm64.hpkg 0792587d20676d8d8b4ab16e7220b0060af320fb8947405c01cf8592aed35c7c
+haiku/x86_64 https://github.com/sente-os/games/releases/download/genesis_plus_gx_libretro-1.7.4_20261125-4/genesis_plus_gx_libretro-1.7.4_20261125-4-haiku-x86_64.hpkg 8f3d3756cd05f3aa577a7a320624722f6960e490f3810b0c7ef3d6381ebb2cf4
