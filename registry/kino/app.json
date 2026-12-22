@@ -1,7 +1,0 @@
-{
-  "summary": "A video player",
-  "description": "Plays video files in a window or on the full screen, with subtitles and a choice of audio and video tracks, and remembers where you left each.",
-  "categories": [
-    "video"
-  ]
-}

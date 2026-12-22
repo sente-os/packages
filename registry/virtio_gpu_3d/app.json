@@ -1,8 +1,0 @@
-{
-  "title": "3D in QEMU",
-  "summary": "3D on the host's GPU, in QEMU",
-  "description": "Where air/OS runs in QEMU, has its programs draw OpenGL on the GPU of the computer QEMU runs on. QEMU has to offer 3D, as its virtio-gpu-gl-pci does. Restart once it is installed. On a computer of its own, air/OS needs none of this, and it changes nothing.",
-  "categories": [
-    "systemandutilities"
-  ]
-}

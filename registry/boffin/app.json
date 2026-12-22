@@ -1,7 +1,0 @@
-{
-  "summary": "A local AI assistant",
-  "description": "Chat with a language model that runs on your own computer, offline. Other apps can use it too, through a shared system service.",
-  "categories": [
-    "systemandutilities"
-  ]
-}

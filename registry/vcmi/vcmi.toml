@@ -1,0 +1,20 @@
+title = "VCMI"
+categories = ["games"]
+
+[game]
+title = "Heroes of Might and Magic III"
+developer = "New World Computing"
+publisher = "3DO"
+genre = "Strategy"
+released = 1999-03-03
+store = "https://www.gog.com/game/heroes_of_might_and_magic_3_complete_edition"
+wikipedia = "https://en.wikipedia.org/wiki/Heroes_of_Might_and_Magic_III"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg"]
+description = """
+Lead heroes over a map of mines, treasures and monsters, raise towns and the armies they train, and fight their battles in turns, on hexagons.
+
+Played by VCMI, a free engine made anew. It needs the files of the original's Complete or Shadow of Death edition, from your own copy.
+"""

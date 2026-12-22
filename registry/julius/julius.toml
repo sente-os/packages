@@ -1,0 +1,20 @@
+title = "Julius"
+categories = ["games"]
+
+[game]
+title = "Caesar III"
+developer = "Impressions Games"
+publisher = "Sierra Studios"
+genre = "Construction and Management Simulation; Strategy"
+released = 1998-09-30
+store = "https://www.gog.com/game/caesar_3"
+wikipedia = "https://en.wikipedia.org/wiki/Caesar_III"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg", "screenshot-4.jpg", "screenshot-5.jpg", "screenshot-6.jpg", "screenshot-7.jpg"]
+description = """
+Govern a Roman province: lay out its houses, farms and markets, bring its people water, gods and entertainment, and answer to the emperor for all of it.
+
+Played by Julius, a free engine made anew. It needs the original game's files, from your own copy.
+"""

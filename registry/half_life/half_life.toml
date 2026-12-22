@@ -1,0 +1,19 @@
+title = "Half-Life"
+categories = ["games"]
+
+[game]
+title = "Half-Life"
+developer = "Valve"
+publisher = "Sierra On-Line"
+genre = "Shooter"
+released = 1998-11-19
+wikipedia = "https://en.wikipedia.org/wiki/Half-Life_(video_game)"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg", "screenshot-4.jpg", "screenshot-5.jpg", "screenshot-6.jpg", "screenshot-7.jpg", "screenshot-8.jpg"]
+description = """
+An experiment goes wrong deep under a desert laboratory, and Gordon Freeman, a scientist with a crowbar, has to fight and think his way back to the surface, past what came through and the soldiers sent to silence it.
+
+Played by Xash3D, a free engine made anew. It needs the original game's files, from your own copy.
+"""

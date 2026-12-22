@@ -1,13 +1,14 @@
 #!/bin/bash
 # Publishes an app's release, its last if no VERSION is given: opens the pull
-# request that has the registry name it, which merges once its checks pass.
+# request that has the registry name it, in registry/<name>/release, which
+# merges once its checks pass. What the store shows of it is not the release's,
+# and is changed here alone.
 # A release runs it (release.yml), with the token of the App sente-registry;
 # run on your own machine, it is yours: scripts/publish.sh cally [TAG]. With a
 # PORT, the release of TAG is that port's, which the app installs.
 set -euo pipefail
 app=$1 version=${2:-} port=${3:-}
-listing=registry/$app
-if [ -n "$port" ]; then file=registry/ports/$port; else file=$listing/release; fi
+file=registry/${port:-$app}/release
 repository=sente-os/packages
 release=$(gh api "repos/sente-os/$app/releases/${version:+tags/}${version:-latest}")
 version=$(jq -r .tag_name <<< "$release")
@@ -32,22 +33,6 @@ if [ -z "$port" ]; then about=$(gh api "repos/sente-os/$app" --jq .description);
 echo "# $about" > "$file"
 bash scripts/targets.sh > "$folder/.git/targets"
 while IFS=$'\t' read -r target folder_of _; do lines "$target" "$folder_of" >> "$file"; done < "$folder/.git/targets"
-of() { gh api -H "Accept: application/vnd.github.raw" "repos/sente-os/$app/contents/$1?ref=$version"; }
-has=$(gh api "repos/sente-os/$app/git/trees/$version?recursive=1" --jq '.tree[] | select(.type == "blob").path')
-# What Games shows of a native game before it is installed.
-page=${port:+package/ports/$port/}page shown=registry/pages/${port:-$app}
-rm -rf "$shown"
-while read -r path; do
-	case ${path#"$page"/} in "$path" | */*) continue ;; esac
-	mkdir -p "$shown"
-	of "$path" > "$shown/${path##*/}"
-done <<< "$has"
-# What the store shows of an app, but its screenshots, which are kept here. A
-# game of Games' is shown there alone.
-if [ -z "$port" ] && [ ! -d "$shown" ]; then
-	of package/build.sh | python3 store/depot.py words "$app" > "$listing/app.json"
-	of package/pictures/icon.hvif > "$listing/icon.hvif"
-fi
 git add registry
 if git diff --cached --quiet; then
 	echo "$app $version is published already"
