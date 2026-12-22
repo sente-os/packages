@@ -11,12 +11,15 @@ out:
 
 - for Bento, its title, categories, icon and screenshots, in the bulk files
   HaikuDepot reads from its server (src/apps/haikudepot/server/schema in
-  Haiku), so that Bento reads ours as it reads Haiku's. A static server
+  Haiku), so that Bento reads ours as it reads Haiku's. A screenshot's code
+  is the package's name and the picture's, by its content, as Games' are. A static server
   ignores the size HaikuDepot asks a screenshot at, so each is served as it
   was made;
 - for Games, of each package that plays a game, its folder, in each system's
   repository that has it: <repository>/games/<name>/, and their names in
-  <repository>/games/index;
+  <repository>/games/index. Each picture there is named by its content as
+  well, cover-<digest>.jpg, and its file names it so, so that Games, which
+  keeps a picture by its name, fetches one that changed;
 - the store's page, index.html, which lists Sente's apps, those released from
   a repository of their own name, each with the line its release begins with.
 
@@ -206,6 +209,37 @@ def add(tar, path, data, when):
     tar.addfile(entry, io.BytesIO(data))
 
 
+def fingerprinted(picture, data):
+    """PICTURE's name, with a digest of its content before its extension:
+    what Bento and Games keep a picture by, so that one that changes is
+    another, fetched again."""
+    stem, extension = os.path.splitext(picture)
+    return f"{stem}-{hashlib.sha256(data).hexdigest()[:12]}{extension}"
+
+
+def toml_value(value):
+    """VALUE in TOML: a text, a date, or a list of texts."""
+    if isinstance(value, list):
+        return "[" + ", ".join(toml_value(v) for v in value) + "]"
+    if isinstance(value, datetime.date):
+        return value.isoformat()
+    # A JSON string is a TOML basic string: the same quotes and escapes.
+    return json.dumps(value, ensure_ascii=False)
+
+
+def games_file(package, names):
+    """What Games reads of PACKAGE: its title and its game, each picture
+    renamed as NAMES has it."""
+    lines = [f"title = {toml_value(package['title'])}", "", "[game]"]
+    for key, value in package["game"].items():
+        if key in ("cover", "background", "logo"):
+            value = names[value]
+        elif key == "screenshots":
+            value = [names[v] for v in value]
+        lines.append(f"{key} = {toml_value(value)}")
+    return "\n".join(lines) + "\n"
+
+
 def targets():
     """Each repository, with the architecture of its packages and the name of
     its system."""
@@ -270,8 +304,9 @@ def lay_out(registry, store):
         for n, shot in enumerate(package.get("screenshots", []), 1):
             data = files[shot]
             width, height = png_size(data)
-            # A reader keeps each by its code, so another picture is another code.
-            code = f"{name}-{n}-{hashlib.sha256(data).hexdigest()[:12]}"
+            # Bento keeps every package's in one folder, by its code: the
+            # picture's name, by its content, after the package's.
+            code = os.path.splitext(f"{name}-{fingerprinted(shot, data)}")[0]
             with open(os.path.join(shots_out, f"{code}.png"), "wb") as out:
                 out.write(data)
             screenshots.append({"code": code, "length": len(data),
@@ -305,11 +340,14 @@ def lay_out(registry, store):
             if game:
                 games = os.path.join(store, repository, "games")
                 os.makedirs(os.path.join(games, name), exist_ok=True)
-                shown = [f"{name}.toml"] + [game[k] for k in ("cover", "background", "logo") if k in game]
+                shown = [game[k] for k in ("cover", "background", "logo") if k in game]
+                names = {}
                 for picture in shown + game.get("screenshots", []):
-                    source = os.path.join(registry, name, picture)
-                    with open(source, "rb") as file, open(os.path.join(games, name, picture), "wb") as out:
-                        out.write(file.read())
+                    names[picture] = fingerprinted(picture, files[picture])
+                    with open(os.path.join(games, name, names[picture]), "wb") as out:
+                        out.write(files[picture])
+                with open(os.path.join(games, name, f"{name}.toml"), "w") as out:
+                    out.write(games_file(package, names))
                 with open(os.path.join(games, "index"), "a") as index:
                     index.write(f"{name}\n")
         print(f"metadata: {name}: {' '.join(package['categories']) or 'no category'}, "
