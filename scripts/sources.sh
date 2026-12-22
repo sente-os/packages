@@ -33,7 +33,7 @@ pins() {
 }
 
 gh release view $release -R $repository > /dev/null 2>&1 \
-	|| gh release create $release -R $repository --title "Sources" \
+	|| gh release create $release -R $repository --prerelease --title "Sources" \
 		--notes "Sente's copy of each archive a build is made from, named by its SHA-256." > /dev/null
 kept=$(gh release view $release -R $repository --json assets --jq '.assets[].name')
 work=$(mktemp -d)
