@@ -112,6 +112,7 @@ to install the app (`scripts/notes.sh`).
 | `try` | builds an app with this branch's workflows and toolchain | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |
 | `toolchain` | makes what the apps are built with, and keeps it | here, when `cross/`, `patches/` or `opam/` changes |
+| `sources` | keeps Sente's copy of each archive a build is made from | here, when `cross/sources` or a target changes; by hand, with an app, for its ports |
 
 ## The toolchain
 
@@ -136,6 +137,13 @@ lists them for the workflows, the releases and the store. Its name is its
 repository's at pkg.getsente.io, `airos-arm64` for `airos/arm64`, and ends the
 names of its packages in a release, as two systems may share an architecture.
 `cross/sources` pins everything else that is fetched.
+
+Each archive pinned so, and each an app's `package/source` or a port's
+`source` pins, has Sente's copy in this repository's release `sources`, named
+by its SHA-256, which a build fetches first and the archive's own server only
+when it has none: a server of another's that turns GitHub away, or drops a
+file, fails no build. `scripts/sources.sh` keeps them, on each change to
+`cross/` and in each release of another's app or a port.
 
 `cross/toolchain.sh` keeps each target's in this repository's release
 `toolchain`, named for a hash of all it is made from. A change to any of it

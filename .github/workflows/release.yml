@@ -132,3 +132,15 @@ jobs:
           export GIT_AUTHOR_NAME="$BOT" GIT_COMMITTER_NAME="$BOT"
           export GIT_AUTHOR_EMAIL="$BOT@users.noreply.github.com" GIT_COMMITTER_EMAIL="$BOT@users.noreply.github.com"
           bash scripts/publish.sh "$APP" "$TAG" "$PORT"
+      # Sente's copy of each archive the release was built from, of another's
+      # app or a port, so that its next build needs no server of another's.
+      - env:
+          APP: ${{ inputs.app }}
+          PORT: ${{ inputs.port }}
+          TAG: ${{ needs.check.outputs.tag }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          file=package/${PORT:+ports/$PORT/}source
+          if curl -fsSL -o "$RUNNER_TEMP/source" "https://raw.githubusercontent.com/sente-os/$APP/$TAG/$file"; then
+            bash scripts/sources.sh "$RUNNER_TEMP/source"
+          fi
