@@ -1,3 +1,3 @@
-# Xash3D FWGS, an open engine for Half-Life
-airos/arm64 https://github.com/sente-os/games/releases/download/xash3d-0.21_20261206-12/xash3d-0.21_20261206-12-airos-arm64.hpkg afdfaa6b6357493a819497086e1dbb72eb45039173d5558780cd566d7c036349
-haiku/x86_64 https://github.com/sente-os/games/releases/download/xash3d-0.21_20261206-12/xash3d-0.21_20261206-12-haiku-x86_64.hpkg 51fe9066cca541a7b0b84e264c9d5c41760f72b8f98f43fa5901973480cf58eb
+# An open engine for Half-Life
+airos/arm64 https://github.com/sente-os/games/releases/download/xash3d-0.21_20261206-13/xash3d-0.21_20261206-13-airos-arm64.hpkg 81b19089fc99b9d0d2d1b4db43067fe5a1365c0aa6392c4e86bba43b8d5a1daa
+haiku/x86_64 https://github.com/sente-os/games/releases/download/xash3d-0.21_20261206-13/xash3d-0.21_20261206-13-haiku-x86_64.hpkg 8ea4860b265e6da206169b06f5eae88249cdd953a4385756d8ac53d1a51c36f2
