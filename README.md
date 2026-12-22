@@ -43,6 +43,10 @@ A sentence saying what the release is.
 - ...
 ```
 
+A change a user meets adds its line there in the same commit, under
+`## Unreleased` until the version is set. The release itself is made by hand,
+*Release <App>* in the app's Actions.
+
 Another's app that we bring to Haiku, as Resonant Grand is, is an app with a
 repository of its own, whose `package/source` names its author's release, as a
 port's does, in place of a source of ours. Its version is its author's, so its
