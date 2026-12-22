@@ -3,26 +3,64 @@
 The packages of Sente's apps, for [Haiku](https://www.haiku-os.org), at [pkg.getsente.io](https://pkg.getsente.io),
 and the toolchain the apps are built with.
 
-An app's package is built in its own repository, which releases it, by the
-workflows here. `registry/` is what the store has: a release publishes itself,
-by a pull request the App sente-registry opens here (`scripts/publish.sh`),
-which merges once its checks pass. An app's `release.yml` passes its secrets on
-(`secrets: inherit`), the App's key among them.
-
-What the store has of an app is in `registry/<app>/`:
+A package is built in its own repository, which releases it, by the
+workflows here. `registry/` is what the store has, a folder a package,
+`registry/<name>/`:
 
 | File | Is | Changed by |
 |---|---|---|
 | `release` | the release pkgman installs, its packages' addresses and SHA-256 | each release |
-| `app.json` | its title, if not its package's name, its summary, description and categories, from its `package/build.sh` | each release |
-| `icon.hvif` | its icon, from its `package/pictures/`; the store refuses an app without one | each release |
-| `screenshot-1.png`, `-2`, ... | its window on the desktop, 16:10; the first heads its page in Bento | a pull request here |
+| `<name>.toml` | what the store shows of it beyond what the package says of itself | a pull request here |
+| the pictures `<name>.toml` names | its icon, its screenshots, a game's cover, background and logo | a pull request here |
 
-So a new screenshot needs no release of the app: replace the picture, once the
-version it shows is released. An app with no `release` yet is not in the store.
-Each change here publishes pkg.getsente.io again, with the packages and, in the
-files HaikuDepot reads from Haiku's depot server, the rest (`store/depot.py`),
-so that Bento reads ours as it reads Haiku's.
+A release publishes itself, by a pull request the App sente-registry opens
+here (`scripts/publish.sh`), which writes its `release` alone and merges once
+its checks pass. An app's `release.yml` passes its secrets on
+(`secrets: inherit`), the App's key among them. A release refuses a package
+with no `<name>.toml` here, which the store needs to show it.
+
+What a package says of itself is in the package, from its recipe: its name,
+version, summary, description, licence, copyright and homepage, so pkgman and
+HaikuDepot show it whole, with no store. Its summary is one line of at most 70
+characters, with no full stop, that does not begin with its name, as
+HaikuPorts has it. `<name>.toml` has only what the store adds, in
+[TOML](https://toml.io):
+
+```toml
+title = "Cally"                       # the name Bento shows
+categories = ["productivity"]         # HaikuDepot's codes; none for a library
+icon = "icon.hvif"                    # if it has one
+screenshots = ["screenshot-1.png"]    # PNG, its window on the desktop, 16:10, in order
+```
+
+A package that plays a game has the game's page too, what Games shows of it,
+which is the game's and not the package's:
+
+```toml
+[game]
+title = "Heroes of Might and Magic III"
+developer = "New World Computing"     # developer, publisher, genre, released,
+publisher = "3DO"                     # store and wikipedia, if it has them
+genre = "Strategy"
+released = 1999-03-03
+store = "https://www.gog.com/game/heroes_of_might_and_magic_3_complete_edition"
+wikipedia = "https://en.wikipedia.org/wiki/Heroes_of_Might_and_Magic_III"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg"]
+description = """
+What the game is, and what of the original it needs.
+"""
+```
+
+So a new screenshot, a game's link to a store or a better word is a pull
+request here, and builds nothing. Each change here publishes pkg.getsente.io
+again: `store/gather.sh` lays out the packages, and `store/metadata.py` checks
+each `<name>.toml`, refusing one that is not what it should be or a picture
+it names or leaves out, and lays out what Bento and Games read, in the files
+HaikuDepot reads from Haiku's depot server, so that Bento reads ours as it
+reads Haiku's. A package with no `release` yet is not in the store.
 
 An app's version is semantic, `0.2.0`, the `VERSION` in its
 `package/build.sh`; its tag and release are named for it alone, and its
@@ -57,20 +95,11 @@ with, each a recipe in its `package/ports/<port>/`: `build.sh`; `source`, its
 release's address and SHA-256; `needs`, the ports beside it that it is built
 with. One an app installs, as Games does its emulators, is released alone, by
 the same `release` with a `port`, tagged `<port>-<version>-<revision>`, so a
-release of the app builds none of them. `registry/ports/` names those. A port
-can be our own program too, from its repository's release, as Games' Lovat is.
-
-A driver that is no app's, as `virtio_gpu_3d` is, built in its own repository
-and for one system alone, is in `registry/ports/` too, by a pull request here,
-its words in `registry/<name>/app.json`.
-
-A native game of Games' has a page, what Games shows of it before it is
-installed: `page/` in an app's repository, or in a port's folder, with `info`,
-a `key<tab>value` line each, and the pictures it names. Its release puts the
-page in `registry/pages/<game>/`, and each system's repository that has the
-game serves it, in `games/`. It
-is shown there alone: to the store it is a part of Games', as an emulator is,
-and no app, so it has no `app.json` or icon.
+release of the app builds none of them, and is in the registry as any package
+is. A port can be our own program too, from its repository's release, as
+Games' Lovat is. A driver that is no app's, as `virtio_gpu_3d` is, built in
+its own repository and for one system alone, is in the registry by a pull
+request here.
 
 A release refuses a version released already, or one with no entry, before
 it builds anything; its notes are the entry, each item on one line, with how

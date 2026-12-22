@@ -54,13 +54,10 @@ jobs:
             exit 1
           fi
           bash .packages/scripts/notes.sh "$APP" "$tag" "$PORT" > /dev/null
-          # What scripts/publish.sh takes for the store.
-          if [ -z "$PORT" ] && [ ! -d page ]; then
-            python3 .packages/store/depot.py words "$APP" < "$recipe" > /dev/null
-            if [ ! -f package/pictures/icon.hvif ]; then
-              echo "no package/pictures/icon.hvif, which the store shows it by" >&2
-              exit 1
-            fi
+          # What the store shows of it, which the store refuses it without.
+          if [ ! -f ".packages/registry/$NAME/$NAME.toml" ]; then
+            echo "sente-os/packages has no registry/$NAME/$NAME.toml: add it there first" >&2
+            exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 

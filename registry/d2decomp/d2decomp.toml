@@ -1,0 +1,19 @@
+title = "D2Decomp"
+categories = ["games"]
+
+[game]
+title = "Diablo II"
+developer = "Blizzard North"
+publisher = "Blizzard Entertainment"
+genre = "Action; Role-Playing"
+released = 2000-06-29
+wikipedia = "https://en.wikipedia.org/wiki/Diablo_II"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg", "screenshot-4.jpg", "screenshot-5.jpg"]
+description = """
+Follow the Dark Wanderer east as one of seven heroes, through five acts of dungeons drawn anew for each game, to Diablo and then to Baal, gathering ever rarer weapons and armour on the way.
+
+Played by D2Decomp, a free engine made anew. It needs the original game's files with the expansion, Lord of Destruction, at version 1.14d, from your own copy.
+"""

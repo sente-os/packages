@@ -1,0 +1,19 @@
+title = "OpenTTD"
+categories = ["games"]
+
+[game]
+title = "OpenTTD"
+developer = "The OpenTTD team"
+publisher = "OpenTTD"
+genre = "Construction and Management Simulation; Strategy"
+released = 2004-03-14
+wikipedia = "https://en.wikipedia.org/wiki/OpenTTD"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg", "screenshot-4.jpg", "screenshot-5.jpg"]
+description = """
+Run a transport company from its first bus: join towns and industries by road, rail, water and air, and keep ahead of your rivals as the decades and the engines go by.
+
+Free, and complete as it is installed.
+"""

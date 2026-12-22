@@ -1,0 +1,16 @@
+title = "Solitaire"
+categories = ["games"]
+screenshots = ["screenshot-1.png", "screenshot-2.png", "screenshot-3.png", "screenshot-4.png"]
+
+[game]
+title = "Solitaire"
+developer = "Sente"
+publisher = "Sente"
+genre = "Cards"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.png", "screenshot-2.png", "screenshot-3.png", "screenshot-4.png"]
+description = """
+The five best-loved solitaires on one table: Klondike, Spider, FreeCell, Pyramid and TriPeaks. Turn one card at a time or three, play Spider in one suit, two or four, undo as far back as you like, and play any deal again. Choose the cards and the table in Game, Looks.
+"""

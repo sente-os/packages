@@ -1,0 +1,20 @@
+title = "ioquake3"
+categories = ["games"]
+
+[game]
+title = "Quake III Arena"
+developer = "id Software"
+publisher = "Activision"
+genre = "Shooter"
+released = 1999-12-02
+store = "https://www.gog.com/game/quake_iii_arena"
+wikipedia = "https://en.wikipedia.org/wiki/Quake_III_Arena"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg", "screenshot-3.jpg"]
+description = """
+Fast matches in closed arenas, against the computer's fighters or other people over the network: every fighter for themselves, in teams, or for the other side's flag.
+
+Played by ioquake3, the free engine that goes on from id Software's own. It needs the original game's files, from your own copy.
+"""

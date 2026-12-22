@@ -1,0 +1,19 @@
+title = "Xonotic"
+categories = ["games"]
+
+[game]
+title = "Xonotic"
+developer = "Team Xonotic"
+publisher = "Team Xonotic"
+genre = "Shooter"
+released = 2011-09-08
+wikipedia = "https://en.wikipedia.org/wiki/Xonotic"
+cover = "cover.jpg"
+background = "background.jpg"
+logo = "logo.png"
+screenshots = ["screenshot-1.jpg", "screenshot-2.jpg"]
+description = """
+Fast matches in closed arenas with weapons that each fire two ways, against the computer's fighters or other people over the network: every fighter for themselves, in teams, or for the other side's flag.
+
+A free game, played by DarkPlaces, its makers' own engine. Games fetches its files, 1.2 GB, from them before it is first played. It needs a graphics chip that Haiku draws OpenGL with.
+"""
