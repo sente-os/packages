@@ -1,3 +1,3 @@
-# ioquake3, an engine for Quake III Arena
-airos/arm64 https://github.com/sente-os/games/releases/download/ioquake3-1.36_20261104-4/ioquake3-1.36_20261104-4-airos-arm64.hpkg a5534943a3c135dd04fbb633a4f0d6b61c988fe3cf12f956b095bad4648ca2b1
-haiku/x86_64 https://github.com/sente-os/games/releases/download/ioquake3-1.36_20261104-4/ioquake3-1.36_20261104-4-haiku-x86_64.hpkg 7dbbf389e742d9e441b63f84dec548e8fec2fad4d03890fa4bacec302a5ce8ee
+# An engine for Quake III Arena
+airos/arm64 https://github.com/sente-os/games/releases/download/ioquake3-1.36_20261104-5/ioquake3-1.36_20261104-5-airos-arm64.hpkg e857630c3bc2c58b3bd0c1a70de3a3a9f0beade8f684d54090b93c7add62aaae
+haiku/x86_64 https://github.com/sente-os/games/releases/download/ioquake3-1.36_20261104-5/ioquake3-1.36_20261104-5-haiku-x86_64.hpkg 7d97e35d40a8457451b5bd85f0d0f76b04c4a965ec27ec10c16ad64e94971153
