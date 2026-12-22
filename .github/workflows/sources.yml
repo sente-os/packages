@@ -1,0 +1,46 @@
+# Keeps Sente's copy of each archive a build is made from, in the release
+# "sources" (scripts/sources.sh): what cross/ pins, when it changes; by hand,
+# what an app's repository pins, its package/source and each port's.
+name: Keep the sources
+
+on:
+  push:
+    branches: [main]
+    paths: [cross/sources, cross/targets/**]
+  workflow_dispatch:
+    inputs:
+      app:
+        description: An app's repository, whose package/source and ports' sources to keep
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sources
+
+jobs:
+  keep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: inputs.app == ''
+        run: bash scripts/sources.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: inputs.app != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sente-os/${{ inputs.app }}
+          path: .app
+          persist-credentials: false
+      - if: inputs.app != ''
+        run: |
+          shopt -s nullglob
+          files=(.app/package/source .app/package/ports/*/source)
+          [ ${#files[@]} -eq 0 ] || bash scripts/sources.sh "${files[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

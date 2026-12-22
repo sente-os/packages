@@ -27,10 +27,16 @@ fi
 
 t0=$(date +%s); stamp() { echo "== $(date +%T) +$(($(date +%s) - t0))s $*"; }
 
+# Sente's copy of each archive it is built from, named by its SHA-256 in
+# sente-os/packages' release "sources", which scripts/sources.sh keeps:
+# fetched first, so that a build never hangs on a server of another's.
+KEPT=https://github.com/sente-os/packages/releases/download/sources
+
 fetch() { # <url> <sha256>: prints its file, fetched once, checked each time
 	local file=$A/${2:0:12}-${1##*/}
 	if [ ! -f "$file" ]; then
-		curl -fsSL --retry 5 --retry-all-errors -o "$file.part" "$1"
+		curl -fsSL --retry 3 -o "$file.part" "$KEPT/$2" 2> /dev/null \
+			|| curl -fsSL --retry 5 --retry-all-errors -o "$file.part" "$1"
 		echo "$2  $file.part" | sha256sum -c --quiet - >&2
 		mv "$file.part" "$file"
 	fi

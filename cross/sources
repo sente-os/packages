@@ -1,6 +1,6 @@
 ocaml https://github.com/ocaml/ocaml/archive/refs/tags/5.5.2.tar.gz bb3ffef5e4fce4f04915b9f254f570663311e1f227fd669aa87a5ef7de9a1523
 pdfhummus https://github.com/galkahana/PDF-Writer/archive/refs/tags/v4.9.2.tar.gz ef67abe028e310563287b8210aa29625fd0c433d1b2777b2d41920c01845c027
-gmp https://ftpmirror.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
+gmp https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
 dune https://github.com/ocaml/dune/releases/download/3.25.0/dune-3.25.0.tbz 1d706779fa8405769a1ae667e4baaf4220ed87ec9d8be9d4fea0cf75bd79013b
 angstrom https://github.com/inhabitedtype/angstrom/archive/0.16.1.tar.gz 143536fb4d049574c539b9990840615e078ed3dd94e1d24888293f68349a100b
 asn1-combinators https://github.com/mirleft/ocaml-asn1-combinators/releases/download/v0.4.0/asn1-combinators-0.4.0.tbz bf9caa01c30312a4009caa3e654e016be7c99fc2fefcd4d4b72fb32c102a05b6
