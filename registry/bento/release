@@ -1,3 +1,3 @@
 # A software centre for Haiku
-airos/arm64 https://github.com/sente-os/bento/releases/download/0.3.3/bento-0.3.3-1-airos-arm64.hpkg 934908f9caa53ea5f2282357ace41560c80bde08199aeda460122fd437529caa
-haiku/x86_64 https://github.com/sente-os/bento/releases/download/0.3.3/bento-0.3.3-1-haiku-x86_64.hpkg 956eb8bc1303749b03a0a4e1a287559ff6cc88342be034ae1c0e31eece8462bd
+airos/arm64 https://github.com/sente-os/bento/releases/download/0.3.4/bento-0.3.4-1-airos-arm64.hpkg bdab900cda0fbb6bee1cb17ca12787a77c2d9a8fa6df8909e5d94a5c83683b96
+haiku/x86_64 https://github.com/sente-os/bento/releases/download/0.3.4/bento-0.3.4-1-haiku-x86_64.hpkg a5296dc6bd7d09b54da3852a73edceab392152347b7f40af818c9a12d1e3491d
