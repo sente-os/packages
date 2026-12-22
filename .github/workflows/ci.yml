@@ -15,7 +15,30 @@ concurrency:
   group: ci-${{ github.ref }}
 
 jobs:
+  # Whether the change is to more than documents: one to them alone builds
+  # nothing, and the jobs GitHub requires pass at once.
+  changed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.changed.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! files=$(git diff --name-only "$BASE...HEAD") \
+            || grep -qvE '(^|/)[^/]*\.md$|^LICENSE$' <<< "$files"
+          then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: changed
+    if: needs.changed.outputs.code == 'true'
     outputs:
       packages: ${{ steps.gather.outputs.packages }}
     runs-on: ubuntu-24.04

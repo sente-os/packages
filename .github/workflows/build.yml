@@ -14,6 +14,11 @@ on:
       ref: # its branch or commit; by default the caller's own, or its main
         type: string
         default: ""
+      # A change to documents alone: each job then passes at once, building
+      # nothing, so that the checks GitHub requires still report by name.
+      skip:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,20 +52,25 @@ jobs:
       TARGET: ${{ matrix.target }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ !inputs.skip }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sente-os/packages
           ref: ${{ github.repository == 'sente-os/packages' && github.sha || '' }}
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ !inputs.skip }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sente-os/${{ inputs.app }}
           ref: ${{ inputs.ref || (github.repository == format('sente-os/{0}', inputs.app) && github.sha || '') }}
           path: src/${{ inputs.app }}
           persist-credentials: false
-      - run: bash cross/toolchain.sh get "$TARGET"
-      - run: bash cross/run.sh "$TARGET" "$APP${PORT:+/$PORT}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: ${{ !inputs.skip }}
+        run: bash cross/toolchain.sh get "$TARGET"
+      - if: ${{ !inputs.skip }}
+        run: bash cross/run.sh "$TARGET" "$APP${PORT:+/$PORT}"
+      - if: ${{ !inputs.skip }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
           path: out/cross/${{ matrix.target }}/packages/*.hpkg
