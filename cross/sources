@@ -1,6 +1,6 @@
 ocaml https://github.com/ocaml/ocaml/archive/refs/tags/5.5.2.tar.gz bb3ffef5e4fce4f04915b9f254f570663311e1f227fd669aa87a5ef7de9a1523
 pdfhummus https://github.com/galkahana/PDF-Writer/archive/refs/tags/v4.9.2.tar.gz ef67abe028e310563287b8210aa29625fd0c433d1b2777b2d41920c01845c027
-gmp https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
+gmp https://ftpmirror.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
 dune https://github.com/ocaml/dune/releases/download/3.25.0/dune-3.25.0.tbz 1d706779fa8405769a1ae667e4baaf4220ed87ec9d8be9d4fea0cf75bd79013b
 angstrom https://github.com/inhabitedtype/angstrom/archive/0.16.1.tar.gz 143536fb4d049574c539b9990840615e078ed3dd94e1d24888293f68349a100b
 asn1-combinators https://github.com/mirleft/ocaml-asn1-combinators/releases/download/v0.4.0/asn1-combinators-0.4.0.tbz bf9caa01c30312a4009caa3e654e016be7c99fc2fefcd4d4b72fb32c102a05b6
@@ -23,7 +23,7 @@ eqaf https://github.com/mirage/eqaf/releases/download/v0.10/eqaf-0.10.tbz 67d136
 fmt https://github.com/dune-universe/fmt/releases/download/v0.11.0%2Bdune/fmt-0.11.0.dune.tbz 1df182f0851793f2a250ac6d957d188eb5c37d658a7bfd29a6498bce022fec30
 fpath https://github.com/dune-universe/fpath/archive/refs/tags/v0.7.3+dune.tar.gz 792ecf88d2a311596106e30775864629558ed0c2d0501590fda55f363dbb6ebc
 gmap https://github.com/hannesm/gmap/releases/download/0.3.0/gmap-0.3.0.tbz 04dd9e6226ac8f8fb4ccb6021048702e34a482fb9c1d240d3852829529507c1c
-guitype https://github.com/sente-os/guitype/releases/download/0.8.1/guitype-0.8.1.tar.gz 349bfabcc4ee4a2c8997090c6b9d189809c6d58134f01c2ed467633086236592
+guitype https://github.com/sente-os/guitype/releases/download/0.8.2/guitype-0.8.2.tar.gz 235eeb2947e6cc76e95d593513f2093bc1d6f2c38c7c91632d02ec1ae5832b2b
 hmap https://github.com/dune-universe/hmap/releases/download/v0.8.1%2Bdune/hmap-0.8.1.dune.tbz e1c87e4407c285caab596200b39983e43e932f6d67120087e2652548bcbb5a87
 iomux https://github.com/ocaml-multicore/ocaml-iomux/releases/download/v0.4/iomux-0.4.tbz 1e393fae559476848c5c70525076b11070e806a549eebae084b046a9772bab35
 ipaddr https://github.com/mirage/ocaml-ipaddr/releases/download/v5.6.2/ipaddr-5.6.2.tbz 08a3fa6e6411490b6661e5b10229ea9ec6b8c3738e9f6b255859b13f145be136
