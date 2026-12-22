@@ -1,8 +1,9 @@
 # What every packages/<name>/build.sh shares. A build.sh sets NAME, VERSION,
 # REVISION, SUMMARY, DESCRIPTION, LICENSE (several apart by ";"), COPYRIGHT,
-# whose holders Bento says made it, HOMEPAGE, and TITLE, if its name is not
-# that in small letters, sources this, builds into $STAGE$PREFIX, and ends with
-# create_package.
+# whose holders Bento says made it, and HOMEPAGE, its addresses apart by
+# spaces, the first its source's, which HaikuDepot links its maker to; sources
+# this, builds into $STAGE$PREFIX, and ends with create_package. What the store
+# shows beyond these, its title and categories among it, is the registry's.
 #
 # Runs on Linux, in the container cross/run.sh starts, from a copy of this
 # repository: the app is in src/<name>, its recipe in packages/<name>, and the
@@ -51,6 +52,13 @@ deskbar_menu() { # <its name in apps/>
 	ln -s "../../../../apps/$1" "$menu/$1"
 }
 
+# How Games starts the game this package plays: run.toml, beside the recipe,
+# where Games reads it, so that the game plays with no store.
+games_run() {
+	mkdir -p "$STAGE$PREFIX/data/Games/games"
+	cp "$REPO/packages/$NAME/run.toml" "$STAGE$PREFIX/data/Games/games/$NAME.toml"
+}
+
 # A program's resources, of the recipe's folder, and the attributes they give.
 add_resources() { # <program> <resources>...
 	local rsrc=$WORK/$(basename "$1").rsrc
@@ -88,7 +96,9 @@ add_license() { # <file>
 # haiku and gcc's libraries.
 create_package() {
 	cd "$STAGE$PREFIX"
-	local provides requires source_urls="\"$HOMEPAGE\""
+	local provides requires urls source_urls
+	urls=$(printf '"%s" ' $HOMEPAGE)
+	source_urls=$(printf '"%s"' "${HOMEPAGE%% *}")
 	# A port's are its archives', each named in its recipe.
 	[ ! -f "$REPO/packages/$NAME/source" ] \
 		|| source_urls=$(cut -d' ' -f1 "$REPO/packages/$NAME/source" | sed 's/.*/"&"/' | paste -sd' ' -)
@@ -106,7 +116,7 @@ packager		"Sente"
 vendor			"Sente"
 copyrights		{ "$COPYRIGHT" }
 licenses		{ "${LICENSE//;/\" \"}" }
-urls			{ "$HOMEPAGE" }
+urls			{ ${urls% } }
 source-urls		{ $source_urls }
 provides {
 	$NAME = $VERSION
