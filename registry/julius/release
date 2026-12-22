@@ -1,3 +1,3 @@
-# Julius, an open engine for Caesar III
-airos/arm64 https://github.com/sente-os/games/releases/download/julius-1.8.0-9/julius-1.8.0-9-airos-arm64.hpkg c81724a899c51c30eb17dcf83df9e2a0e610b7ff78724d906dff98abf7d0a14f
-haiku/x86_64 https://github.com/sente-os/games/releases/download/julius-1.8.0-9/julius-1.8.0-9-haiku-x86_64.hpkg 135d1a8a9d2abb19fa7ffb3f3a97879dd4c4e493d620b07777d2682a2234a55d
+# An open engine for Caesar III
+airos/arm64 https://github.com/sente-os/games/releases/download/julius-1.8.0-10/julius-1.8.0-10-airos-arm64.hpkg 255c841d552159289c167fb03bfb2561241c782f046a14c846a4d012555c5d02
+haiku/x86_64 https://github.com/sente-os/games/releases/download/julius-1.8.0-10/julius-1.8.0-10-haiku-x86_64.hpkg 1d175851653bf476a23e4abd742a9388e891ec465d0c9231827c04ba5b719342
