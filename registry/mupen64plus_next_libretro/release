@@ -1,3 +1,3 @@
-# Mupen64Plus-Next, the Nintendo 64 emulator, as a libretro core
-airos/arm64 https://github.com/sente-os/games/releases/download/mupen64plus_next_libretro-20261124-1/mupen64plus_next_libretro-20261124-1-airos-arm64.hpkg 2d4c9b5023a0468aae40052870e3eb3a202d521a22612e4017e48279fd76bf8d
-haiku/x86_64 https://github.com/sente-os/games/releases/download/mupen64plus_next_libretro-20261124-1/mupen64plus_next_libretro-20261124-1-haiku-x86_64.hpkg 1b093de1cccf0e985208c969b94d79a43368450b9441f7e77eddf6715c4dc5a0
+# A Nintendo 64 emulator, as a libretro core
+airos/arm64 https://github.com/sente-os/games/releases/download/mupen64plus_next_libretro-20261124-2/mupen64plus_next_libretro-20261124-2-airos-arm64.hpkg c42295a410e25986bf8b74a1a7c570752244fd34fee14e7cde0d974b6bbaf54b
+haiku/x86_64 https://github.com/sente-os/games/releases/download/mupen64plus_next_libretro-20261124-2/mupen64plus_next_libretro-20261124-2-haiku-x86_64.hpkg ab808570d8e7070a4ec2bbe356d49bc3a8ff4b3863266536e67e80c285b0a220
