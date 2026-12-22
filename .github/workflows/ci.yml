@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   # Whether the change is to more than documents: one to them alone builds
-  # nothing, and the jobs GitHub requires pass at once.
-  changed:
+  # and checks nothing.
+  changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -36,9 +36,9 @@ jobs:
           then code=true; else code=false; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-  check:
-    needs: changed
-    if: needs.changed.outputs.code == 'true'
+  store:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     outputs:
       packages: ${{ steps.gather.outputs.packages }}
     runs-on: ubuntu-24.04
@@ -71,8 +71,8 @@ jobs:
           path: out/store
 
   publish:
-    needs: check
-    if: github.ref == 'refs/heads/main' && needs.check.outputs.packages != ''
+    needs: store
+    if: github.ref == 'refs/heads/main' && needs.store.outputs.packages != ''
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -82,3 +82,14 @@ jobs:
       url: https://pkg.getsente.io
     steps:
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The one check GitHub requires: it passes when every job above passed or
+  # was skipped, as all are for a change to documents alone.
+  check:
+    if: always()
+    needs: [changes, store]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
