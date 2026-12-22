@@ -1,3 +1,3 @@
-# VCMI, an open engine for Heroes of Might and Magic III
-airos/arm64 https://github.com/sente-os/games/releases/download/vcmi-1.7.5-11/vcmi-1.7.5-11-airos-arm64.hpkg 61d746fe1f55c4d280421339b8d26fb1da4f2b1aba767d074ff9bc310d5c62b6
-haiku/x86_64 https://github.com/sente-os/games/releases/download/vcmi-1.7.5-11/vcmi-1.7.5-11-haiku-x86_64.hpkg 0455922f939efb4370a253de924a3d211a2b09d3edfab99a274cc47493225493
+# An open engine for Heroes of Might and Magic III
+airos/arm64 https://github.com/sente-os/games/releases/download/vcmi-1.7.5-12/vcmi-1.7.5-12-airos-arm64.hpkg b7cfb9b2a4eb52d664c0dec2b8171cea11b715bf94a64f2bd98a7f19fceb90a5
+haiku/x86_64 https://github.com/sente-os/games/releases/download/vcmi-1.7.5-12/vcmi-1.7.5-12-haiku-x86_64.hpkg cce67532bea3e53089afa9259f5b6f7ef4f97ff7e978fd20a6bafe3d84e5cda3
