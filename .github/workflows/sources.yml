@@ -39,8 +39,8 @@ jobs:
           persist-credentials: false
       - if: inputs.app != ''
         run: |
-          shopt -s nullglob
-          files=(.app/package/source .app/package/ports/*/source)
-          [ ${#files[@]} -eq 0 ] || bash scripts/sources.sh "${files[@]}"
+          # An app's own source, if another's, and each port's: those it has.
+          files=$(find .app/package -path .app/package/source -o -path '.app/package/ports/*/source')
+          [ -z "$files" ] || bash scripts/sources.sh $files
         env:
           GH_TOKEN: ${{ github.token }}
