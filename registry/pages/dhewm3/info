@@ -1,0 +1,16 @@
+package	dhewm3
+program	games/dhewm3/dhewm3
+signature	application/x-vnd.dhewm3
+data	Doom 3
+data-check	Doom3.exe
+gog	https://www.gog.com/game/doom_3
+window	--windowed
+full-screen	--fullscreen
+title	Doom 3
+developer	id Software
+publisher	Activision
+genre	Shooter
+released	2004-08-03
+description	Mars, 2145. A marine reports for duty at a research base on the day its experiments open a way into hell, and has to fight through the dark with a torch in one hand or a gun in the other, but not both.\n\nPlayed by dhewm3, the free engine that goes on from id Software's own. It needs the original game's files, from your own copy, brought up to version 1.3.1 as shops sell it. Its expansion, Resurrection of Evil, is played too, where the copy has it. The BFG Edition is another game, and its files do not work.
+wikipedia	https://en.wikipedia.org/wiki/Doom_3
+pictures	background.jpg cover.jpg logo.png screenshot-1.jpg screenshot-2.jpg screenshot-3.jpg screenshot-4.jpg screenshot-5.jpg screenshot-6.jpg screenshot-7.jpg
