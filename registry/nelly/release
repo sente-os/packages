@@ -1,0 +1,3 @@
+# A Mastodon client for Haiku
+airos/arm64 https://github.com/sente-os/nelly/releases/download/0.1.0/nelly-0.1.0-1-airos-arm64.hpkg 078b3ec541aa51f8bae38b9717db68301fab69cc8c37c2e404dc7acbc5ca027f
+haiku/x86_64 https://github.com/sente-os/nelly/releases/download/0.1.0/nelly-0.1.0-1-haiku-x86_64.hpkg f22d77d81663d7880720aef68fbdb86b97fa9f124a1dca0b8645b58b7bbda761
