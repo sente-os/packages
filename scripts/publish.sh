@@ -19,12 +19,10 @@ lines() { # TARGET REPOSITORY: each package of the release for it
 }
 folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
-if [ -n "${GH_TOKEN:-}" ]; then
-	url="https://x-access-token:$GH_TOKEN@github.com/$repository.git"
-else
-	url="git@github.com:$repository.git"
-fi
-git clone -q --depth 1 "$url" "$folder"
+# gh answers git for the password, here alone: the App's token in a release,
+# your own login on your machine.
+git clone -q --depth 1 -c 'credential.helper=!gh auth git-credential' \
+	"https://github.com/$repository.git" "$folder"
 cd "$folder"
 branch=publish-$app-$version
 git switch -q -c "$branch"

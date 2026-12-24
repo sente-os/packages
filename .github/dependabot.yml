@@ -1,0 +1,11 @@
+# Each action a workflow here uses is pinned by its commit: a newer release of
+# any is one pull request a month, for all of them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
