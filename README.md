@@ -133,7 +133,8 @@ GitHub or on a Mac:
 
 A target is a system and an architecture, `cross/targets/<target>`: its
 compiler's name, its system's image and packages, each pinned by its
-SHA-256. Another is another such file, and nothing more: `scripts/targets.sh`
+SHA-256, and the oldest system its packages are for, `SINCE`, which getsente.io
+shows. Another is another such file, and nothing more: `scripts/targets.sh`
 lists them for the workflows, the releases and the store. Its name is its
 repository's at pkg.getsente.io, `airos-arm64` for `airos/arm64`, and ends the
 names of its packages in a release, as two systems may share an architecture.

@@ -1,7 +1,9 @@
 # air/OS on arm64 boards. It has no stable release: one of its development
 # images, moved on when an app or the system asks for it.
 SYSTEM="air/OS (64-bit ARM)" ARCH=arm64 TRIPLE=aarch64-unknown-haiku
-IMAGE="https://github.com/airos-works/haiku/releases/download/image-arm64-20261215020100-04337216f5/airos-arm64.iso.xz 3ef99b4e3d1bb3da1580417ae168989e223eaac0adb0d07c5d9d98ae65fa00b5"
+# The oldest its packages are for, the image's, which getsente.io shows.
+SINCE="24 December 2026"
+IMAGE="https://github.com/airos-works/haiku/releases/download/image-arm64-20261224015055-15d2dab519/airos-arm64.iso.xz c3fc0160ce8ae6b1c637bd9b66ca29814a465a42eb79b69c18928d8297bb2cd1"
 # Of the image's packages, those a program is built against.
 PACKAGES="haiku haiku_devel gcc_syslibs airos_payload zlib"
 # What else it is built against, which the image lacks.
