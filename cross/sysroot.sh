@@ -52,5 +52,9 @@ fi
 # The C++ runtime programs are built with, which their packages ask for.
 package list -i "$S"/packages/gcc_syslibs-*.hpkg \
   | sed -n 's/.*provides: gcc_syslibs = \([^ ]*\).*/\1/p' | sort -u > "$S/boot/system/lib/gcc_syslibs"
+# The system itself, which a program that uses its private classes asks for.
+package list -i "$S"/packages/haiku-*.hpkg \
+  | sed -n 's/.*provides: haiku = \([^ ]*\).*/\1/p' | sort -u > "$S/boot/system/lib/haiku_version"
+[ -s "$S/boot/system/lib/haiku_version" ] || { echo "the image's haiku has no version" >&2; exit 1; }
 tar -cf /out/sysroot.tar -C "$S" ./boot/system/{lib,develop,servers/input_server}
 stamp done

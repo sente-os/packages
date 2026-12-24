@@ -73,9 +73,17 @@ echo '(context (default (targets native haiku)))' >> $L/dune-workspace
 # gcc's shared library for what needs it, as Haiku's own gcc links: common.sh.
 echo '(env (_ (link_flags (-cclib -Wl,--push-state,--as-needed,-lgcc_s,--pop-state))))' >> $L/dune-workspace
 
+# Dune does not see the system's headers change, in /sysroot: what was built
+# against another image's is not kept.
+built=_build-$TARGET
+system=$(cat "/repo/cross/targets/$TARGET" /repo/cross/sysroot.sh | sha256sum)
+if [ "$(cat "$L/$built.system" 2> /dev/null)" != "$system" ]; then
+  rm -rf "${L:?}/$built"
+  echo "$system" > "$L/$built.system"
+fi
+
 stamp "the program to try"
 mkdir $L/try && cp /repo/cross/try/libraries.ml $L/try/try.ml && cp /repo/cross/try/dune $L/try/
-built=_build-$TARGET
 (cd $L && dune build --root . --build-dir $built -j "$JOBS" $built/default.haiku/try/try.exe) > $O/libs.log 2>&1 \
   || { head -80 $O/libs.log; exit 1; }
 $TRIPLE-readelf -h -d $L/$built/default.haiku/try/try.exe | grep -E 'Machine|NEEDED'

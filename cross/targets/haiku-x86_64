@@ -1,5 +1,7 @@
 # Haiku on PCs: its last release.
 SYSTEM="Haiku (64-bit Intel or AMD)" ARCH=x86_64 TRIPLE=x86_64-unknown-haiku
+# The oldest its packages are for, the image's, which getsente.io shows.
+SINCE="R1/beta 6"
 IMAGE="https://haiku-release.cdn.haiku-os.org/r1beta6/haiku-r1beta6-x86_64-anyboot.iso bb7743474fd175aea511be1799764ba054465285bbdf54c4722ca61d1fb4f5c9"
 # Of the image's packages, those a program is built against.
 PACKAGES="haiku gcc_syslibs mesa zlib"
