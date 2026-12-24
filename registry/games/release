@@ -1,3 +1,3 @@
 # A game library and launcher for Haiku
-airos/arm64 https://github.com/sente-os/games/releases/download/0.6.4/games-0.6.4-1-airos-arm64.hpkg 6c2dc9eee12ae9d84dc1b0fb43324f36ef96b54f1fe4bd5ea675648a3e42e42a
-haiku/x86_64 https://github.com/sente-os/games/releases/download/0.6.4/games-0.6.4-1-haiku-x86_64.hpkg f33453b9b932ee1203774060404ac0e39c54b1014e69732b821ca9ec13e41985
+airos/arm64 https://github.com/sente-os/games/releases/download/0.6.5/games-0.6.5-1-airos-arm64.hpkg 65fd45f9c855ea73f83a2836e254f2ec8a325b10b63834a07b00b0ddc83a836d
+haiku/x86_64 https://github.com/sente-os/games/releases/download/0.6.5/games-0.6.5-1-haiku-x86_64.hpkg 986b79c02bace94d4d9ab4edc118752eee41e6cf99d7760f3408a17aeb671085
