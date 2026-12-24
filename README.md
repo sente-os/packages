@@ -111,7 +111,7 @@ to install the app (`scripts/notes.sh`).
 | `build` | builds an app's package for each system | in `check`, `release` and `try` |
 | `release` | checks its version and changes, builds it, releases it, and publishes it | in an app, by hand |
 | `try` | builds an app with this branch's workflows and toolchain | here, by hand |
-| `ci` | checks the registry, and publishes it | here, on each change |
+| `ci` | checks the registry, publishes it, and has getsente.io built again | here, on each change |
 | `toolchain` | makes what the apps are built with, and keeps it | here, when `cross/`, `patches/` or `opam/` changes |
 | `sources` | keeps Sente's copy of each archive a build is made from | here, when `cross/sources` or a target changes; by hand, with an app, for its ports |
 

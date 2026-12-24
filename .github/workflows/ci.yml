@@ -77,6 +77,24 @@ jobs:
     steps:
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
+  # getsente.io says each app's version, downloads and changes, which it reads
+  # as it is built: it is built again once the store has them.
+  website:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.REGISTRY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REGISTRY_APP_PRIVATE_KEY }}
+          owner: sente-os
+          repositories: website
+      - env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api repos/sente-os/website/dispatches -f event_type=store
+
   # The one check GitHub requires: it passes when every job above passed or
   # was skipped, as all are for a change to documents alone.
   check:
