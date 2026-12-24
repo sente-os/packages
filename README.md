@@ -15,8 +15,8 @@ workflows here. `registry/` is what the store has, a folder a package,
 
 A release publishes itself, by a pull request the App sente-registry opens
 here (`scripts/publish.sh`), which writes its `release` alone and merges once
-its checks pass. An app's `release.yml` passes its secrets on
-(`secrets: inherit`), the App's key among them. A release refuses a package
+its checks pass. An app's `release.yml` passes on the App's key,
+`REGISTRY_APP_PRIVATE_KEY`, and no other secret. A release refuses a package
 with no `<name>.toml` here, which the store needs to show it.
 
 What a package says of itself is in the package, from its recipe: its name,
@@ -107,7 +107,8 @@ to install the app (`scripts/notes.sh`).
 
 | Workflow | Does | Runs |
 |---|---|---|
-| `build` | builds an app's package for each system | in each app's pull request |
+| `check` | checks a change to an app: its lint and tests, and its package, built by `build` | in each app's pull request, and on its `main` |
+| `build` | builds an app's package for each system | in `check`, `release` and `try` |
 | `release` | checks its version and changes, builds it, releases it, and publishes it | in an app, by hand |
 | `try` | builds an app with this branch's workflows and toolchain | here, by hand |
 | `ci` | checks the registry, and publishes it | here, on each change |

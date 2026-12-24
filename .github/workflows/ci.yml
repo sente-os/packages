@@ -11,8 +11,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the run it makes old; on main each
+# run publishes, in turn.
 concurrency:
   group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Whether the change is to more than documents: one to them alone builds
@@ -55,16 +58,7 @@ jobs:
       - run: bash cross/toolchain.sh get "$(bash scripts/targets.sh | head -1 | cut -f1)"
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: index
-        run: |
-          bash scripts/targets.sh > "$RUNNER_TEMP/targets"
-          while IFS=$'\t' read -r target folder _ <&3; do
-            repository=out/store/$folder
-            ls $repository/packages/*.hpkg > /dev/null 2>&1 || continue
-            bash cross/run.sh $target index
-            cp out/cross/$target/repo $repository/repo
-            sha256sum $repository/repo | cut -d' ' -f1 > $repository/repo.sha256
-          done 3< "$RUNNER_TEMP/targets"
+      - run: bash store/index.sh
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

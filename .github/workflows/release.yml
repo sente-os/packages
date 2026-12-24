@@ -2,8 +2,8 @@
 # be new and to head an entry in its CHANGES.md; its packages for each system,
 # built; then tagged with the version and released with them, with its entry
 # as its notes (scripts/notes.sh), and published (scripts/publish.sh). A check
-# or a build that fails costs no version. Its caller passes its secrets on, for
-# the App sente-registry, which alone may change sente-os/packages.
+# or a build that fails costs no version. Its caller passes on the key of the
+# App sente-registry, which alone may change sente-os/packages.
 #
 # A port of its package/ports is released the same way, alone, with no entry in
 # CHANGES.md: its tag is its name, version and revision. Another's app that we
@@ -20,6 +20,9 @@ on:
       port: # to release in its place
         type: string
         default: ""
+    secrets:
+      REGISTRY_APP_PRIVATE_KEY:
+        required: true
 
 permissions:
   contents: read
@@ -27,6 +30,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
       tag: ${{ steps.check.outputs.tag }}
     steps:
@@ -43,22 +47,8 @@ jobs:
           APP: ${{ inputs.app }}
           PORT: ${{ inputs.port }}
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          recipe=package/${PORT:+ports/$PORT/}build.sh
-          eval "$(grep -m1 '^NAME=' "$recipe")"
-          tag=${PORT:+$PORT-}$VERSION
-          if [ -n "$PORT" ] || [ -f package/source ]; then tag+=-$REVISION; fi
-          if gh release view "$tag" > /dev/null 2>&1; then
-            echo "$tag is released already: set the next in $recipe" >&2
-            exit 1
-          fi
-          bash .packages/scripts/notes.sh "$APP" "$tag" "$PORT" > /dev/null
-          # What the store shows of it, which the store refuses it without.
-          if [ ! -f ".packages/registry/$NAME/$NAME.toml" ]; then
-            echo "sente-os/packages has no registry/$NAME/$NAME.toml: add it there first" >&2
-            exit 1
-          fi
+          tag=$(bash .packages/scripts/tag.sh "$APP" "$PORT")
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   build:
@@ -71,6 +61,7 @@ jobs:
   release:
     needs: [check, build]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -90,26 +81,12 @@ jobs:
           PORT: ${{ inputs.port }}
           TAG: ${{ needs.check.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          eval "$(grep -m1 '^NAME=' "package/${PORT:+ports/$PORT/}build.sh")"
-          # Two systems may be of one architecture, so here a package is named
-          # for its target; in a system's own repository, as pkgman has it.
-          mkdir packages
-          bash .packages/scripts/targets.sh > "$RUNNER_TEMP/targets"
-          while IFS=$'\t' read -r target _ arch _; do
-            cp "built/$target/$NAME-$VERSION-$REVISION-$arch.hpkg" \
-              "packages/$NAME-$VERSION-$REVISION-$target.hpkg"
-          done < "$RUNNER_TEMP/targets"
-          bash .packages/scripts/notes.sh "$APP" "$TAG" "$PORT" > "$RUNNER_TEMP/notes.md"
-          # The newest release a visitor is shown is the app's, never a port's.
-          [ -z "$PORT" ] || not_latest=--latest=false
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" ${not_latest:-} \
-            --notes-file "$RUNNER_TEMP/notes.md" packages/*.hpkg
+        run: bash .packages/scripts/release.sh "$APP" "$TAG" built "$PORT"
 
   publish:
     needs: [check, release]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
