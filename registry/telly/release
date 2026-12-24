@@ -1,3 +1,3 @@
 # An IPTV player for Haiku
-airos/arm64 https://github.com/sente-os/telly/releases/download/0.2.4/telly-0.2.4-1-airos-arm64.hpkg fdd7941d2f68502c259f5d97e4e30445a8dcc2400a763206ab35e7729ca6ceff
-haiku/x86_64 https://github.com/sente-os/telly/releases/download/0.2.4/telly-0.2.4-1-haiku-x86_64.hpkg 05fe9e2b315903e2f24ee1f825ac35961b25738b12c34982ad52cc9f522ebe43
+airos/arm64 https://github.com/sente-os/telly/releases/download/0.2.5/telly-0.2.5-1-airos-arm64.hpkg d5672aef25f6b42c3682b3be39c8b2fd2473bddf9df0a3f69a4168ec75a692a5
+haiku/x86_64 https://github.com/sente-os/telly/releases/download/0.2.5/telly-0.2.5-1-haiku-x86_64.hpkg 826b3b283a1dffd706a351fd299008982c79e5a99405d55d272ea729fec30d9b
