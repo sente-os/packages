@@ -107,7 +107,7 @@ to install the app (`scripts/notes.sh`).
 
 | Workflow | Does | Runs |
 |---|---|---|
-| `check` | checks a change to an app: its lint and tests, and its package, built by `build` | in each app's pull request, and on its `main` |
+| `check` | checks a change to an app: its lint and tests, and its package, built by `build` | in each app's pull request, and on its `main`; here, on Cally, in a pull request that changes what apps are checked or built with |
 | `build` | builds an app's package for each system | in `check`, `release` and `try` |
 | `release` | checks its version and changes, builds it, releases it, and publishes it | in an app, by hand |
 | `try` | builds an app with this branch's workflows and toolchain | here, by hand |

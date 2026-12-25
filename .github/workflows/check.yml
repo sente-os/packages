@@ -1,7 +1,8 @@
 # Checks a change to an app, in its pull request and on its main: its lint and
 # tests, on Linux, and its package, built for each system (build.yml). A
 # change to documents alone checks nothing. Its last job, passed, is the one
-# check GitHub requires of the app's repository.
+# check GitHub requires of the app's repository. Called from this repository,
+# by ci.yml, it checks the app's main with the workflows of the change.
 name: Check an app
 
 on:
@@ -54,6 +55,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: sente-os/${{ inputs.app }}
+          ref: ${{ github.repository == format('sente-os/{0}', inputs.app) && github.sha || '' }}
           persist-credentials: false
       - if: inputs.needs != ''
         env:

@@ -1,5 +1,6 @@
 # The packages pkgman installs: those the registry names, fetched, checked and
-# indexed, and on main published at pkg.getsente.io.
+# indexed, and on main published at pkg.getsente.io. A pull request that changes
+# what every app is checked and built with checks one app with it too.
 name: Publish the packages
 
 on:
@@ -25,6 +26,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.changed.outputs.code }}
+      build: ${{ steps.changed.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +40,10 @@ jobs:
             || grep -qvE '(^|/)[^/]*\.md$|^LICENSE$' <<< "$files"
           then code=true; else code=false; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          # Whether what every app is checked and built with changed.
+          if grep -qE '^(\.github/workflows/(check|build)\.yml$|scripts/targets\.sh$|(cross|opam|packages|patches)/)' <<< "$files"
+          then build=true; else build=false; fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
 
   store:
     needs: changes
@@ -63,6 +69,15 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: out/store
+
+  # Cally, a small app, checked with this change's workflows and toolchain, as
+  # its own pull request would be. Nothing here can try a release.
+  app:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.build == 'true'
+    uses: ./.github/workflows/check.yml
+    with:
+      app: cally
 
   publish:
     needs: store
@@ -99,7 +114,7 @@ jobs:
   # was skipped, as all are for a change to documents alone.
   check:
     if: always()
-    needs: [changes, store]
+    needs: [changes, store, app]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
