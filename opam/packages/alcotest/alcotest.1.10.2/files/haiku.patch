@@ -1,0 +1,10 @@
+--- a/src/alcotest/alcotest_stubs.c	2026-12-10 20:14:28
++++ b/src/alcotest/alcotest_stubs.c	2026-12-10 20:14:28
+@@ -77,6 +77,7 @@
+ 
+ // Unsupported platform
+ #else
++#include <unistd.h>  /* Haiku: not __unix__ */
+ 
+ CAMLprim value ocaml_alcotest_get_terminal_dimensions(value unit)
+ {

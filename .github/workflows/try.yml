@@ -1,5 +1,5 @@
-# Builds an app with this branch's workflows and toolchain, as its own pull
-# request or release would, and releases nothing.
+# Builds an app with this branch's workflows and toolchain, and tries it in a
+# new system, as its release would, and releases nothing.
 name: Try an app's build
 run-name: Try ${{ inputs.app }}'s build
 
@@ -26,3 +26,4 @@ jobs:
       app: ${{ inputs.app }}
       port: ${{ inputs.port }}
       ref: ${{ inputs.ref }}
+      start: true
