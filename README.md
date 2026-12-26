@@ -109,15 +109,15 @@ to install the app (`scripts/notes.sh`).
 |---|---|---|
 | `check` | checks a change to an app: its lint and tests, and its package, built by `build` | in each app's pull request, and on its `main`; here, on Cally, in a pull request that changes what apps are checked or built with |
 | `build` | builds an app's package for each system | in `check`, `release` and `try` |
-| `release` | checks its version and changes, builds it, releases it, and publishes it | in an app, by hand |
-| `try` | builds an app with this branch's workflows and toolchain | here, by hand |
+| `release` | checks its version and changes, builds it, tries it in a new system, releases it, and publishes it | in an app, by hand |
+| `try` | builds an app with this branch's workflows and toolchain, and tries it in a new system | here, by hand |
 | `ci` | checks the registry, publishes it, and has getsente.io built again | here, on each change |
 | `toolchain` | makes what the apps are built with, and keeps it | here, when `cross/`, `patches/` or `opam/` changes |
 | `sources` | keeps Sente's copy of each archive a build is made from | here, when `cross/sources` or a target changes; by hand, with an app, for its ports |
 
 ## The toolchain
 
-An app is built on Linux, and neither system is started. What builds it is in
+An app is built on Linux, with neither system started. What builds it is in
 `cross/`, a script a step, which `cross/run.sh TARGET` runs in a container, on
 GitHub or on a Mac:
 
@@ -157,3 +157,36 @@ its `package/build.sh`. A recipe says what is in the package, with
 `deskbar_menu`, `create_package`. `cross/run.sh TARGET APP/PORT` builds a port
 alone; in a recipe, `configure`, `make`, `cmake`, `cmake_library` and `strip`
 are the cross-compilers', and `linux_cmake` builds a tool to run there and then.
+
+## Trying a package
+
+`vm/run.sh` starts a system's release image in QEMU, new each time, installs a
+package in it with `pkgman`, and starts each of its programs that has a window,
+twice. It fails if the package does not install, a program shows no window in
+two minutes, or does not quit with 0 when `hey` asks it to.
+
+What an app does beyond that is its own test, `test/installed/test_installed.ml`
+in its repository, as Cally's: OCaml, with Alcotest, which drives the installed
+app with `hey`. It is built for the system with the app and run after the above.
+A line `press KEY...` it prints is pressed on the machine's keyboard, in QEMU's
+names for keys: `press alt-spc`.
+
+`release` and `try` run it on what they build, and a failure on either system
+stops them: nothing is released for one alone. The run keeps the log and a
+picture of each window, as `started-<target>`.
+
+By hand, on Linux or a Mac with QEMU:
+
+```sh
+bash cross/run.sh airos-arm64 haiku-tools   # once
+bash vm/run.sh airos-arm64 cally-0.2.5-1-airos-arm64.hpkg
+```
+
+With an app's own test, once `cross/run.sh airos-arm64 cally` has built both from
+`src/cally`:
+
+```sh
+bash vm/run.sh airos-arm64 out/cross/airos-arm64/{packages/cally-*.hpkg,tests/cally}
+```
+
+The log and pictures are then in `out/vm/airos-arm64/`.

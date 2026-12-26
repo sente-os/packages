@@ -1,5 +1,6 @@
 # Builds an app's package, or a port's of its package/ports, for each system, on
-# Linux (cross/), and keeps them.
+# Linux (cross/), and keeps them; for a release, or a try, tries each first in a
+# new system (vm/).
 name: Build an app
 
 on:
@@ -14,6 +15,9 @@ on:
       ref: # its branch or commit; by default the caller's own, or its main
         type: string
         default: ""
+      start: # whether to try it in a new system
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -60,6 +64,20 @@ jobs:
           persist-credentials: false
       - run: bash cross/toolchain.sh get "$TARGET"
       - run: bash cross/run.sh "$TARGET" "$APP${PORT:+/$PORT}"
+      - if: inputs.start
+        run: bash vm/host.sh "$TARGET"
+      - if: inputs.start
+        id: start
+        run: |
+          shopt -s nullglob
+          bash vm/run.sh "$TARGET" out/cross/"$TARGET"/packages/*.hpkg out/cross/"$TARGET"/tests/*
+        timeout-minutes: 35
+      - if: always() && (steps.start.outcome == 'success' || steps.start.outcome == 'failure')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: started-${{ matrix.target }}
+          path: out/vm/${{ matrix.target }}
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}

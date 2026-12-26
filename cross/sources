@@ -2,6 +2,7 @@ ocaml https://github.com/ocaml/ocaml/archive/refs/tags/5.5.2.tar.gz bb3ffef5e4fc
 pdfhummus https://github.com/galkahana/PDF-Writer/archive/refs/tags/v4.9.2.tar.gz ef67abe028e310563287b8210aa29625fd0c433d1b2777b2d41920c01845c027
 gmp https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898
 dune https://github.com/ocaml/dune/releases/download/3.25.0/dune-3.25.0.tbz 1d706779fa8405769a1ae667e4baaf4220ed87ec9d8be9d4fea0cf75bd79013b
+alcotest https://github.com/mirage/alcotest/releases/download/1.10.2/alcotest-1.10.2.tbz 6e0da8828fbf6826de0b782dfe32c45f9fee7a44f1d6257c697d0cf92cfecd36
 angstrom https://github.com/inhabitedtype/angstrom/archive/0.16.1.tar.gz 143536fb4d049574c539b9990840615e078ed3dd94e1d24888293f68349a100b
 asn1-combinators https://github.com/mirleft/ocaml-asn1-combinators/releases/download/v0.4.0/asn1-combinators-0.4.0.tbz bf9caa01c30312a4009caa3e654e016be7c99fc2fefcd4d4b72fb32c102a05b6
 astring https://github.com/dune-universe/astring/archive/refs/tags/v0.8.5+dune.tar.gz 11327c202fd0115f3a2bf7710c9c603b979a32ba9b16c1a64ba155857233acc8
@@ -11,6 +12,7 @@ bos https://github.com/dune-universe/bos/releases/download/v0.3.0%2Bdune/bos-0.3
 ca-certs https://github.com/mirage/ca-certs/releases/download/v1.0.3/ca-certs-1.0.3.tbz 02dfc9e7770b18218df2e251192711dd44c5858ad24575693b145ab3d7d41c29
 checkseum https://github.com/mirage/checkseum/releases/download/v0.5.4/checkseum-0.5.4.tbz 09f96d50dbd74e87ca46a0be5efbe53f5f88dab0054f3d0ff9040f80e916a7f0
 cmarkit https://github.com/dune-universe/cmarkit/releases/download/v0.4.0%2Bdune/cmarkit-0.4.0.dune.tbz b085c28336e9483689d3846241547646a263fb9d3907f4ebeb262aaa11783ee2
+cmdliner https://github.com/dune-universe/cmdliner/releases/download/v2.1.1%2Bdune/cmdliner-2.1.1.dune.tbz ff11b7206e0a8469b73b9f419cf59bb386a3b2cd815366fcc5cbaf3283952fd6
 csexp https://github.com/ocaml-dune/csexp/releases/download/1.5.2/csexp-1.5.2.tbz 1a14dd04bb4379a41990248550628c77913a9c07f3c35c1370b6960e697787ff
 cstruct https://github.com/mirage/ocaml-cstruct/releases/download/v6.3.0/cstruct-6.3.0.tbz 956b249ddfb55fd23584c1767af28f6487033d364888217a14275d898ebd7754
 decompress https://github.com/mirage/decompress/releases/download/v1.6.1/decompress-1.6.1.tbz c9898cbc98535d5dd1d4d75492ec27c1105b8f6cce5f79da5d34053fda40c585
@@ -41,6 +43,7 @@ ppx_derivers https://github.com/ocaml-ppx/ppx_derivers/archive/1.2.1.tar.gz b659
 ppxlib https://github.com/ocaml-ppx/ppxlib/releases/download/0.39.0/ppxlib-0.39.0.tbz 441a2814dbac3f5dc0c8dcefca263548e9b4d6dda1ef2990ce6a4999e108be3c
 psq https://github.com/pqwy/psq/releases/download/v0.2.1/psq-0.2.1.tbz 42005f533eabe74b1799ee32b8905654cd66a22bed4af2bd266b28d8462cd344
 ptime https://github.com/dune-universe/ptime/releases/download/v1.2.0%2Bdune/ptime-1.2.0.dune.tbz 594296fccd06b94e09378356613b0dd3917218882b7d21cc0bb9c35c17b3c6ec
+re https://github.com/ocaml/ocaml-re/archive/refs/tags/1.14.0.tar.gz e32eb4c6f319ff74241da9e1b00032f990241347271baf3adb468faaaa616147
 rresult https://github.com/dune-universe/rresult/releases/download/v0.7.0%2Bdune/rresult-0.7.0.dune.tbz 3726c0ddf709e1886ef9adae83bf3696fa65466cc675d2494fa6ea9da9945a9f
 sexplib0 https://github.com/janestreet/sexplib0/archive/refs/tags/v0.17.0.tar.gz 5b0910b5dab8ec63633be5dbf92a3e4863d415d803cad9dddf99dba43ce7498b
 spindle https://github.com/hyphatech/spindle/releases/download/0.18.1/spindle-0.18.1.tar.gz aede1be689ed554ef468bba6476b71a8fc2b27527f1ac143ceaaee9546aff188

@@ -1,9 +1,10 @@
 # An app's release: its version, VERSION in its package/build.sh, checked to
 # be new and to head an entry in its CHANGES.md; its packages for each system,
-# built; then tagged with the version and released with them, with its entry
-# as its notes (scripts/notes.sh), and published (scripts/publish.sh). A check
-# or a build that fails costs no version. Its caller passes on the key of the
-# App sente-registry, which alone may change sente-os/packages.
+# built and tried in a new system; then tagged with the version and released
+# with them, with its entry as its notes (scripts/notes.sh), and published
+# (scripts/publish.sh). A check or a build that fails costs no version. Its
+# caller passes on the key of the App sente-registry, which alone may change
+# sente-os/packages.
 #
 # A port of its package/ports is released the same way, alone, with no entry in
 # CHANGES.md: its tag is its name, version and revision. Another's app that we
@@ -57,6 +58,7 @@ jobs:
     with:
       app: ${{ inputs.app }}
       port: ${{ inputs.port }}
+      start: true
 
   release:
     needs: [check, build]

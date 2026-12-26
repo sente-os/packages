@@ -6,12 +6,15 @@
 # <app>/<port> builds a port of the app's instead, package/ports/<port>:
 # another's program or library, whose release its file source names. What a
 # recipe needs of the ports beside it, by its file needs, is built first.
+#
+# An app's own test of itself installed, test/installed/test_installed.ml, is
+# built for $TARGET too, as /out/tests/<app>, for vm/run.sh.
 . /repo/cross/common.sh
 use_sysroot
 app=${1%%/*}
 R=/build
 W=$HOME/src/build
-mkdir -p $R/src "$HOME" /out/packages
+mkdir -p $R/src "$HOME" /out/packages /out/tests
 cp -R /repo/packages $R/packages
 ports=/repo/src/$app/package/ports
 
@@ -76,4 +79,13 @@ else
 fi
 eval "$(grep -m1 '^NAME=' "$R/packages/$name/build.sh")"
 cp "$W/out/$NAME-$VERSION-$REVISION-$ARCH.hpkg" /out/packages/
+[ "$app" != "$1" ] || rm -f "/out/tests/$app"
+if [ "$app" = "$1" ] && [ -f "$R/src/$app/test/installed/test_installed.ml" ]; then
+	stamp "its test"
+	WORK=$W/$NAME
+	. $R/packages/cross.sh
+	cd "$R/src/$app"
+	test=$(build_ocaml test/installed/test_installed.exe) || { tail -60 "$WORK/build.log"; exit 1; }
+	cp "$test" "/out/tests/$app"
+fi
 stamp done
